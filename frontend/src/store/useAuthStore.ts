@@ -15,8 +15,18 @@ interface AuthState {
   applyTheme: () => void;
 }
 
+const getStoredUser = (): User | null => {
+  try {
+    const raw = localStorage.getItem('user');
+    if (!raw || raw === 'undefined' || raw === 'null') return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+};
+
 export const useAuthStore = create<AuthState>((set, get) => ({
-  user: localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')!) : null,
+  user: getStoredUser(),
   token: localStorage.getItem('accessToken'),
   refreshToken: localStorage.getItem('refreshToken'),
   theme: (localStorage.getItem('theme') as 'light' | 'dark' | 'system') || 'system',

@@ -156,11 +156,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
                   className="flex items-center space-x-2 pl-2 pr-1 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
                   <div className="w-8 h-8 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-700 dark:text-brand-300 flex items-center justify-center font-bold text-xs">
-                    {user.firstName[0]}
-                    {user.lastName[0]}
+                    {user?.firstName?.[0] || user?.email?.[0] || 'U'}
+                    {user?.lastName?.[0] || ''}
                   </div>
                   <span className="text-xs font-medium text-slate-700 dark:text-slate-300 hidden md:block">
-                    {user.firstName}
+                    {user?.firstName || user?.email || 'User'}
                   </span>
                   <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
                 </button>
@@ -169,9 +169,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
                   <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl py-1 z-50 animate-fade-in">
                     <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800">
                       <p className="text-xs font-semibold text-slate-900 dark:text-white">
-                        {user.firstName} {user.lastName}
+                        {user?.firstName || ''} {user?.lastName || ''}
                       </p>
-                      <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
+                      <p className="text-[11px] text-slate-500 truncate">{user?.email || ''}</p>
                     </div>
                     <Link
                       to="/settings"
