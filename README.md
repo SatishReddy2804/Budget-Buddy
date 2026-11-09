@@ -76,14 +76,12 @@ Budget Buddy provides native localization across 8 Indian languages:
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Getting Started Locally
 
 ### Prerequisites
 * **Java JDK 17+**
 * **Apache Maven 3.9+**
 * **Node.js 18+ & npm**
-
----
 
 ### 1. Running the Backend
 From the root directory:
@@ -99,8 +97,6 @@ To run backend tests:
 ```bash
 mvn test
 ```
-
----
 
 ### 2. Running the Frontend
 From the root directory:
@@ -123,12 +119,196 @@ npm test
 
 ---
 
-## 🔒 Security & Data Integrity Principles
+# Production Deployment — Netlify + Render + Docker
 
-* **No Unregulated Advice**: All AI-driven or algorithmic recommendations carry explicit educational disclaimers.
-* **Mathematical Accuracy**: Projections and compound interest calculations use validated, deterministic backend mathematics rather than unbounded LLM generation.
-* **Credential Protection**: Passwords are encrypted with BCrypt (strength 12). No credit card numbers, CVVs, or unencrypted personal identification are ever stored.
-* **Resilient Graceful Degradation**: Offline/fallback OCR heuristics ensure parsing works even in lightweight environments without native Tesseract binaries.
+## 1. Production Architecture Overview
+
+Budget Buddy follows a decoupled cloud deployment model:
+
+```text
+                           USERS
+                             |
+                             v
+                +-------------------------+
+                |  BUDGET BUDDY FRONTEND  |
+                |         NETLIFY         |
+                |  (React 18, Vite, SPA)  |
+                +-------------------------+
+                             |
+                         HTTPS API
+                             |
+                             v
+                +-------------------------+
+                |  BUDGET BUDDY BACKEND   |
+                |   RENDER WEB SERVICE    |
+                | (Docker, Spring Boot 3) |
+                +-------------------------+
+                             |
+              +--------------+--------------+
+              |                             |
+              v                             v
+    +-------------------+         +--------------------+
+    |  MANAGED MYSQL    |         |  PERSISTENT DISK   |
+    |  DATABASE 8.x     |         |  /var/data/uploads |
+    | (Flyway Migrated) |         | (Receipt Storage)  |
+    +-------------------+         +--------------------+
+```
+
+---
+
+## 2. GitHub Repository Requirements
+
+1. Push your Budget Buddy repository to GitHub:
+   ```bash
+   git remote add origin https://github.com/YOUR_USERNAME/budget-buddy.git
+   git branch -M main
+   git push -u origin main
+   ```
+2. Ensure both `frontend/` and `backend/` are present in the repository root.
+
+---
+
+## 3. Render Backend Deployment (Docker Web Service)
+
+### A. Create Managed MySQL Database on Render (or Aiven / PlanetScale)
+1. Go to your [Render Dashboard](https://dashboard.render.com/).
+2. Click **New +** -> **PostgreSQL / MySQL** (or deploy a MySQL 8 Docker image or external service like Aiven MySQL / Railway / PlanetScale).
+3. Record the credentials:
+   * **Host / JDBC URL**
+   * **Database Name:** `budgetbuddy`
+   * **Username:** e.g. `budgetbuddy`
+   * **Password:** e.g. `<secure-password>`
+
+### B. Deploy the Backend Web Service on Render
+1. In Render Dashboard, click **New +** -> **Web Service**.
+2. Connect your GitHub repository (`budget-buddy`).
+3. Configure the following parameters:
+   * **Name:** `budget-buddy-backend`
+   * **Region:** Oregon (or closest to your users)
+   * **Branch:** `main`
+   * **Root Directory:** `backend`
+   * **Runtime:** `Docker`
+   * **Dockerfile Path:** `./Dockerfile`
+   * **Docker Context:** `.` (relative to root directory `backend`)
+   * **Health Check Path:** `/actuator/health`
+   * **Plan:** Starter
+
+4. **Attach Persistent Disk (for Receipt Persistence):**
+   * In the service settings, scroll to **Disks** -> **Add Disk**.
+   * **Name:** `budget-buddy-uploads`
+   * **Mount Path:** `/var/data/uploads`
+   * **Size:** 1 GB (or as needed)
+
+5. **Configure Backend Environment Variables:**
+   Add these environment variables under the **Environment** tab:
+
+   | Key | Example Value | Description |
+   | :--- | :--- | :--- |
+   | `SPRING_PROFILES_ACTIVE` | `prod` | Activates MySQL & Flyway production profile |
+   | `PORT` | `10000` | Render assigned web port |
+   | `SPRING_DATASOURCE_URL` | `jdbc:mysql://<db-host>:3306/budgetbuddy?useSSL=true&serverTimezone=UTC` | Production MySQL JDBC URL |
+   | `SPRING_DATASOURCE_USERNAME` | `<db-user>` | MySQL database username |
+   | `SPRING_DATASOURCE_PASSWORD` | `<db-password>` | MySQL database password |
+   | `JWT_SECRET` | `<64-character-hex-secret>` | Secret key for signing JWT tokens |
+   | `UPLOAD_DIR` | `/var/data/uploads` | Path to persistent disk for receipt photos |
+   | `CORS_ALLOWED_ORIGINS` | `https://*.netlify.app,https://your-custom-domain.com` | Allowed frontend origins |
+   | `AI_PROVIDER` | `fallback` | Deterministic AI advisor engine (or `openai`) |
+   | `AI_API_KEY` | *(optional)* | OpenAI key if using LLM features |
+
+6. Click **Create Web Service**.
+7. Once deployed, Render will provide your backend URL:
+   `https://budget-buddy-backend.onrender.com`
+
+---
+
+## 4. Netlify Frontend Deployment
+
+### A. Deploy Frontend on Netlify
+1. Log in to [Netlify](https://app.netlify.com/).
+2. Click **Add new site** -> **Import an existing project**.
+3. Select **GitHub** and authorize access to your `budget-buddy` repository.
+4. Configure the build settings:
+   * **Base directory:** `frontend`
+   * **Build command:** `npm run build`
+   * **Publish directory:** `dist`
+
+5. **Configure Frontend Environment Variable:**
+   Under **Site configuration** -> **Environment variables**, add:
+
+   | Key | Value | Description |
+   | :--- | :--- | :--- |
+   | `VITE_API_BASE_URL` | `https://budget-buddy-backend.onrender.com` | Your live Render backend URL |
+
+6. Click **Deploy Site**.
+7. Netlify will build and deploy your site, providing a live URL:
+   `https://budget-buddy-YOUR-SITE.netlify.app`
+
+### B. SPA Client-Side Routing
+Budget Buddy includes `frontend/public/_redirects` (`/* /index.html 200`) and `frontend/netlify.toml`. All deep routes (e.g. `/dashboard`, `/peace/planner`, `/expenses/transactions`) automatically route to the Single Page Application without 404 errors.
+
+---
+
+## 5. Local Full-Stack Deployment with Docker Compose
+
+To test the entire containerized production stack locally (MySQL 8 + Dockerized Backend + React Frontend):
+
+```bash
+# 1. Start all services
+docker compose up --build -d
+
+# 2. View running containers
+docker compose ps
+
+# 3. View live application logs
+docker compose logs -f backend
+
+# 4. Stop all services (preserves data volumes)
+docker compose down
+```
+
+* **Frontend:** `http://localhost:3000`
+* **Backend API:** `http://localhost:8080/api/v1`
+* **Swagger Documentation:** `http://localhost:8080/swagger-ui.html`
+* **MySQL:** `localhost:3306` (Database: `budgetbuddy`)
+
+---
+
+## 6. Continuous Deployment & GitHub Actions
+
+The repository includes `.github/workflows/ci.yml`. On every push or pull request to `main`:
+1. **Frontend CI:** Installs dependencies, runs Vitest unit tests, and builds the production bundle.
+2. **Backend CI:** Runs JDK 17 Maven test suite and verifies Docker container image build.
+3. **Netlify & Render:** Automatically redeploy when tests pass on `main`.
+
+---
+
+## 7. Production Troubleshooting & Health Checks
+
+### Health Check Endpoint
+Verify backend readiness at any time:
+```bash
+curl https://budget-buddy-backend.onrender.com/actuator/health
+# Response: {"status":"UP"}
+```
+
+### Common Issues & Solutions:
+1. **CORS Rejection (`403 Forbidden` / `blocked by CORS policy`):**
+   * Verify that your Netlify URL is listed in Render's `CORS_ALLOWED_ORIGINS` environment variable (e.g. `https://*.netlify.app,https://budget-buddy-live.netlify.app`).
+2. **Missing Database Tables:**
+   * Flyway automatically executes migrations on boot. Check Render runtime logs for `Successfully applied 2 migrations`.
+3. **Receipt Images Disappearing After Restart:**
+   * Ensure the persistent disk is mounted at `/var/data/uploads` and `UPLOAD_DIR=/var/data/uploads` is set.
+4. **Vite API Connection:**
+   * If API calls fail with `http://localhost:8080`, ensure `VITE_API_BASE_URL` was configured in Netlify before the build ran. Trigger a **Clear cache and deploy site** in Netlify.
+
+---
+
+## 🔒 Security & Data Integrity
+
+* **BCrypt Hashing:** Passwords are encrypted with strength 12.
+* **Stateless JWTs:** Secure token authentication with automatic token refresh.
+* **Deterministic Calculations:** All financial numbers and projections are calculated using backend mathematics rather than unbounded AI hallucinations.
+* **Educational Disclaimers:** All AI-driven advice includes clear disclaimers that it is for educational purposes only.
 
 ---
 
