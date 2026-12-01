@@ -1,498 +1,996 @@
 <div align="center">
 
-# 💰 Budget Buddy
+# Budget Buddy
 
-### **Your Money. Your Goals. Your Future.**
+### Your Money. Your Goals. Your Future.
 
-An AI-assisted personal finance, smart expense management, and career-wealth planning platform that helps individuals track spending, scan receipts, monitor budgets, and build structured income and wealth roadmaps through the integrated **PEACE** engine.
+**An AI-assisted personal finance and wealth-building platform** for tracking income and expenses, understanding spending behaviour, planning financial goals, and building practical career-growth roadmaps.
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-budgetbuddy6.netlify.app-10B981?style=for-the-badge&logo=netlify&logoColor=white)](https://budgetbuddy6.netlify.app)
-[![Backend API](https://img.shields.io/badge/Backend%20API-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://budget-buddy-a391.onrender.com/actuator/health)
-[![GitHub Repository](https://img.shields.io/badge/GitHub-Budget--Buddy-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/SatishReddy2804/Budget-Buddy)
-<br>
-[![GitHub last commit](https://img.shields.io/github/last-commit/SatishReddy2804/Budget-Buddy?style=for-the-badge&color=3B82F6)](https://github.com/SatishReddy2804/Budget-Buddy/commits/main)
-[![GitHub issues](https://img.shields.io/github/issues/SatishReddy2804/Budget-Buddy?style=for-the-badge&color=F59E0B)](https://github.com/SatishReddy2804/Budget-Buddy/issues)
-[![GitHub stars](https://img.shields.io/github/stars/SatishReddy2804/Budget-Buddy?style=for-the-badge&color=EAB308)](https://github.com/SatishReddy2804/Budget-Buddy/stargazers)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20Application-16A34A?style=for-the-badge&logo=netlify&logoColor=white)](https://budgetbuddy6.netlify.app)
+[![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/SatishReddy2804/Budget-Buddy)
+[![Backend](https://img.shields.io/badge/Backend-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://budget-buddy-a391.onrender.com)
 
-<br>
-
-[Live Application](https://budgetbuddy6.netlify.app) · [Backend Health](https://budget-buddy-a391.onrender.com/actuator/health) · [Repository](https://github.com/SatishReddy2804/Budget-Buddy) · [Documentation](#-documentation-and-project-reports)
+[![React](https://img.shields.io/badge/React-18.3.1-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.java.com/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.4-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 
 </div>
 
 ---
 
-## 📋 Project Overview
+## Table of Contents
 
-**Budget Buddy** is a full-stack personal finance and economic advancement platform built with **React**, **TypeScript**, **Spring Boot**, and **Supabase PostgreSQL**. It brings day-to-day expense tracking and long-term career and wealth planning together in a single, cohesive application.
-
-Instead of treating budgeting in isolation from income growth, Budget Buddy pairs a **Smart Expense Manager** (receipt OCR, categorized transactions, monthly budget envelopes, spending analytics, and AI-assisted insights) with **PEACE** (*Personal Economic Advancement & Career Engine*) — a dedicated module inside Budget Buddy that helps both employed and unemployed users discover realistic income pathways, simulate compound wealth targets, and execute personalized daily schedules.
-
-> **Educational Disclaimer:** Budget Buddy provides mathematical simulations and educational financial insights based on user-recorded data. It does not provide regulated financial, investment, tax, legal, or medical advice, nor does it guarantee income or investment returns.
+- [Overview](#-overview)
+- [Problem Statement](#-problem-statement)
+- [Our Solution](#-our-solution)
+- [Key Features](#-key-features)
+- [Platform Modules](#-platform-modules)
+- [Technology Stack](#-technology-stack)
+- [System Architecture](#-system-architecture)
+- [Application Workflow](#-application-workflow)
+- [Database Architecture](#-database-architecture)
+- [API Reference](#-api-reference)
+- [Project Structure](#-project-structure)
+- [Local Installation](#-local-installation-and-setup)
+- [Production Deployment](#-production-deployment)
+- [Environment Variables](#-environment-variables)
+- [Testing and Quality Assurance](#-testing-and-quality-assurance)
+- [Project Documentation](#-project-documentation)
+- [Engineering References](#-engineering-references)
+- [Security](#-security-considerations)
+- [Future Enhancements](#-future-enhancements)
+- [Contributing](#-contributing)
+- [License](#-license)
 
 ---
+
+## 💡 Overview
+
+Budget Buddy brings everyday money management and longer-term financial development into one application. It provides tools to record transactions, organise spending into categories, set budgets, review financial summaries, and receive data-based suggestions.
+
+The platform also includes **PEACE — Personal Economic Advancement & Career Engine**. PEACE extends the experience beyond expense tracking with career roadmaps, daily plans, opportunity discovery, progress analytics, location comparisons, and wealth simulations.
+
+Budget Buddy is designed for people who want a clearer picture of their current finances while taking practical steps towards future goals.
+
+### At a glance
+
+| Area | What the platform provides |
+|---|---|
+| Personal finance | Income and expense transaction management |
+| Budgeting | Monthly budget envelopes and over-budget indicators |
+| Financial visibility | Spending summaries, category breakdowns, and merchant insights |
+| Intelligent guidance | Deterministic financial analysis with an optional external AI-provider path |
+| Receipt processing | Image upload, OCR extraction, and reviewable parsed receipt data |
+| Career and growth planning | PEACE roadmaps, daily tasks, opportunity discovery, and progress tracking |
+| Application foundation | React frontend, Spring Boot REST API, authentication, and relational persistence |
 
 ## 🎯 Problem Statement
 
-Many individuals struggle with personal financial progress due to fragmented tools and disconnected habits:
+Managing money is difficult when financial information is scattered across notes, spreadsheets, and separate applications. People may record purchases without understanding where their money goes, set budgets without monitoring them, or have savings goals without a practical plan.
 
-* **Unorganized daily spending:** Manual tracking is tedious, and paper or digital receipts frequently go unrecorded.
-* **Limited spending visibility:** Without category breakdowns, merchant concentration tracking, and monthly trend reports, discretionary leaks remain hidden.
-* **Disconnected goal planning:** Generic calculators rarely connect a user's current income, essential expenses, debts, and emergency runway to realistic timelines.
-* **Lack of actionable guidance:** Raw numbers alone do not explain where spending can be optimized or how much additional monthly income is required.
-* **Gap between finance and career execution:** Traditional expense trackers ignore skill gaps, available daily hours, and structured career milestones needed to increase earning capacity.
+Career development can also feel disconnected from financial planning. Users may need to compare opportunities, organise daily actions, and monitor progress alongside their financial position.
 
----
+Budget Buddy addresses these related needs through a unified set of personal-finance and development tools.
 
-## 💡 Our Solution
+## ✨ Our Solution
 
-| Challenge | Budget Buddy Solution | Module |
-| :--- | :--- | :--- |
-| Unorganized daily spending & paper bills | Receipt image upload with Tesseract OCR extraction, manual review/correction, and transaction ledger | **Smart Expense Manager & OCR** |
-| Limited financial visibility | Category breakdowns, monthly income-vs-expense trends, top merchants, and CSV export | **Financial Analytics** |
-| Overspending across categories | Monthly category budget envelopes with real-time utilization percentages and over-budget alerts | **Budget Management** |
-| Need for clear financial guidance | Hybrid advisor combining deterministic backend analysis with optional OpenAI-compatible summaries | **AI Financial Advisor** |
-| Unrealistic or vague wealth targets | Multi-scenario compound wealth simulator (0%, Conservative, Moderate, Ambitious) with shortfall math | **PEACE — Wealth Simulator** |
-| Career stagnation & missed days | Personalized opportunity matching, 5-phase roadmaps, 7-task daily planner, and penalty-free rescheduling | **PEACE — Career & Planner** |
+| Common challenge | Budget Buddy capability |
+|---|---|
+| Transactions are difficult to organise | Record income and expenses with categories, dates, and merchant details |
+| Spending patterns are hard to understand | Review financial summaries, category breakdowns, and merchant concentration |
+| Monthly limits are easy to lose track of | Create budgets and identify categories that exceed their limits |
+| Manually entering receipt details takes time | Upload supported receipt images and extract text for review |
+| Financial information does not always lead to action | Generate observations and recommended actions from recorded financial data |
+| Career goals are difficult to break into daily work | Use PEACE roadmaps, daily plans, task tracking, and progress analytics |
+| Opportunities can be difficult to compare | Explore opportunities and compare location-related financial considerations |
 
----
+## 🚀 Key Features
 
-## ✨ Key Features
+The following capabilities are represented in the supplied repository source code. Availability of optional provider-backed behaviour depends on configuration.
 
-### Personal Finance & Expense Tracking
-* **Transaction Ledger (`Implemented`):** Create, edit, delete, search, and filter income and expense entries by type, category, date range, and merchant with pagination.
-* **Custom & Default Categories (`Implemented`):** Ships with 11 global default categories and supports user-scoped custom category creation (`POST /api/v1/categories`).
-* **Authenticated CSV Export (`Implemented`):** Downloads filtered transaction history as CSV via authenticated `Blob` requests with JWT authorization headers.
+### Personal Finance Management
+- User registration, login, logout, and refresh-token endpoints.
+- Personal profile and financial profile management.
+- Account preferences and password-change workflow.
+- User data export and account deletion endpoints.
 
-### Budget Planning & Financial Analytics
-* **Monthly Category Budgets (`Implemented`):** Create and manage monthly spending limits per category with automatic calculation of actual spent, remaining balance, percentage used, and over-budget flags.
-* **Spending Summary & Trends (`Implemented`):** Aggregates multi-month income, expenses, net savings, savings rate, category distribution, and top 5 merchants strictly from persisted database records.
+### Expense and Budget Management
+- Create, view, update, and delete transactions.
+- Support for income and expense transaction types.
+- Expense categories and category creation.
+- Monthly budget creation, listing, and deletion.
+- Spending summaries and CSV transaction export.
 
-### AI-Assisted Financial Insights
-* **Hybrid Financial Advisor (`Implemented`):** Computes verified metrics (savings rate, top category, merchant concentration, budget overruns, emergency runway, and debt obligations) on the backend. When `AI_PROVIDER=openai` and a valid `AI_API_KEY` are configured server-side, it generates concise natural-language summaries; otherwise, it transparently reports `DETERMINISTIC_ANALYSIS` or `AI_UNAVAILABLE_FALLBACK`.
+### Financial Analytics and Intelligent Insights
+- Spending summaries based on recent transaction history.
+- Category-level spending breakdowns.
+- Merchant-level spending observations.
+- Savings-rate and emergency-fund runway observations when the required profile information exists.
+- Budget-overrun observations and recommended actions.
+- Deterministic analysis is available as the fallback mode. The backend also contains an optional external AI-provider request path when configured.
 
-### Receipt Management & OCR
-* **Tesseract OCR & Manual Review (`Implemented`):** Validates uploaded receipt images (`JPEG`, `PNG`, `WEBP`) via magic-byte signatures, detects potential duplicates via SHA-256 file hashing and merchant/date/amount matching, preprocesses images (grayscale + resize), and extracts merchant, date, currency, payment method, line items, subtotal, tax, and total via Tess4J. If OCR fails or Tesseract is unavailable on the host, it honestly marks `ocrStatus = FAILED` without fabricating text and allows full manual entry.
+### PEACE Career and Wealth-Growth Tools
+- Career and opportunity discovery.
+- Opportunity selection and career roadmap creation.
+- Roadmap milestone tracking and status updates.
+- Daily plans, calendar tasks, and task completion tracking.
+- Missed-day handling and pending-task carry-forward.
+- Progress analytics.
+- Wealth simulation and location comparison.
 
-### PEACE — Personal Economic Advancement & Career Engine
-* **Personalized Opportunity Discovery (`Implemented`):** Evaluates 13 income-stream categories against the user's saved skills, learning goals, daily available hours, savings, work preference, and risk tolerance, displaying suitability scores, matched/missing skills, estimated net profit ranges, and clear `ESTIMATED_MODEL` labels.
-* **Deterministic Wealth Simulator (`Implemented`):** Models Zero Growth (0%), Conservative (5%), Moderate (8%), and Ambitious (11%) illustrative scenarios with editable return rates, business revenue/expense/profit separation, emergency reserve gaps, negative cash-flow detection, and compound sensitivity analysis.
-* **Structured Career Roadmaps (`Implemented`):** Generates 5-phase milestone roadmaps from selected opportunities with interactive milestone completion toggling and pause/resume state management.
-* **Adaptive Daily Planner & Compassionate Rescheduling (`Implemented`):** Schedules 7 structured PEACE tasks (`MORNING_FOCUS`, `SKILL_LEARNING`, `INCOME_TASK`, `CLIENT_OUTREACH`, `SAVINGS_ACTION`, `HEALTH_ACTION`, `REVIEW_TASK`) scaled to the user's saved `dailyAvailableHours`. Missed or emergency days preserve completed tasks, prevent duplicate pending records, and reschedule across upcoming days respecting daily capacity.
-* **Location Intelligence & Progress Analytics (`Implemented`):** Compares itemized living costs and net monthly savings across Remote, Eluru, Vijayawada, Visakhapatnam, Hyderabad, Bengaluru, and Chennai, alongside a 90-day activity heatmap and streak tracker.
+### Receipt Upload and OCR
+- Upload receipt images through a multipart API.
+- OCR processing through Tess4J/Tesseract.
+- Extraction of receipt fields such as merchant, date, totals, payment method, and line items where detectable.
+- Parsed receipt review and receipt-file retrieval.
+- Invalid or unreadable uploads can return a failed OCR status rather than fabricated receipt information.
 
-### Authentication, Security & Localization
-* **JWT Auth & Refresh Token Rotation (`Implemented`):** Stateless JWT access tokens with BCrypt password hashing, refresh-token rotation and revocation, password change, JSON data export, and account deletion (including receipt file cleanup).
-* **Multilingual & Theme Support (`Implemented`):** Client-side localization across 8 languages (`en`, `te`, `hi`, `ta`, `kn`, `ml`, `mr`, `bn`) via `i18next` and light/dark/system theme persistence.
-
----
-
-## 🧩 Module-by-Module Explanation
-
-1. **Expense Management (`expense` module):** Handles `Transaction`, `ExpenseCategory`, and `Budget` entities. Users record transactions manually or from scanned receipts, organize them under default or custom categories, and monitor monthly category envelopes.
-2. **Financial Analytics (`ReportService` & `AnalyticsService`):** `ReportService` aggregates persisted transactions into monthly trends, category shares, and merchant totals; `AnalyticsService` builds 90-day task completion heatmaps, completion rates, streaks, and rescheduling logs.
-3. **AI and Intelligent Insights (`ai` module):** `AiAdvisorService` reads only the authenticated user's backend-calculated spending summary, active monthly budgets, and `FinancialProfile`. It never fabricates transactions and explicitly separates live LLM summaries from deterministic rule-based insights.
-4. **Goal Planning (`FinancialProfile` & `WealthSimulationEngine`):** Captures income, savings, essential expenses, debts, target wealth, and target duration during onboarding, then computes feasibility status (`REALISTIC`, `AMBITIOUS`, `VERY_AMBITIOUS`, `NOT_REALISTIC_WITH_CURRENT_INPUTS`), monthly shortfalls, and yearly milestones.
-5. **PEACE — Personal Economic Advancement & Career Engine (`peace` module):** A dedicated module inside Budget Buddy comprising `OpportunityService`, `RoadmapService`, `PlannerService`, `PendingTaskService`, `AdaptiveSchedulingEngine`, `WealthSimulationEngine`, and `LocationIntelligenceEngine`.
-6. **Receipt Upload and OCR (`ReceiptService`, `TesseractOcrService`, `ReceiptExtractionEngine`):** Enforces a 15 MB upload limit, verifies file magic bytes (rejecting unsupported PDFs explicitly), stores files under `UPLOAD_DIR` with UUID filenames and path-traversal checks, computes SHA-256 hashes for duplicate warnings, runs Tess4J OCR, and exposes authenticated download/delete endpoints (`/api/v1/receipts/{id}/file`).
-
----
-
-## 🛠️ Technology Stack
-
-### Badges
-
-**Frontend & UI**  
-![React](https://img.shields.io/badge/React-18.3.1-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.7.2-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-6.0.3-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3.4.16-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-![React Router](https://img.shields.io/badge/React%20Router-6.28.0-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white)
-
-**Backend, Security & Processing**  
-![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.4-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
-![Spring Security](https://img.shields.io/badge/Spring%20Security-JWT%200.12.6-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)
-![Maven](https://img.shields.io/badge/Maven-3.9.9-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
-
-**Database, DevOps & Cloud**  
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-Session%20Pooler-3ECF8E?style=for-the-badge&logo=supabase&logoColor=black)
-![Flyway](https://img.shields.io/badge/Flyway-Migrations-CC0200?style=for-the-badge&logo=flyway&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Multi--Stage-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Netlify](https://img.shields.io/badge/Netlify-Frontend-00C7B7?style=for-the-badge&logo=netlify&logoColor=black)
-![Render](https://img.shields.io/badge/Render-Backend-46E3B7?style=for-the-badge&logo=render&logoColor=black)
-
-### Technology Reference Table
-
-| Category | Technology | Verified Version | Purpose |
-| :--- | :--- | :--- | :--- |
-| Frontend | React | `18.3.1` | Component-based single-page user interface |
-| Frontend | TypeScript | `5.7.2` | Static type checking across UI, stores, and API DTOs |
-| Build Tool | Vite | `6.0.3` | Fast development server and production bundler |
-| Styling | Tailwind CSS | `3.4.16` | Utility-first responsive UI and dark mode styling |
-| State & Data | Zustand / TanStack Query | `5.0.2` / `5.62.0` | Client auth/theme state and server-state caching |
-| Forms & Charts | React Hook Form / Zod / Recharts | `7.54.0` / `3.24.1` / `2.15.0` | Form validation and interactive financial charts |
-| Localization | i18next / react-i18next | `24.2.0` / `15.2.0` | Multi-language UI across 8 languages |
-| Backend | Java | `17` | Core backend runtime |
-| Backend | Spring Boot | `3.3.4` | REST APIs, JPA, Security, Validation, Actuator |
-| Security | JJWT (`io.jsonwebtoken`) | `0.12.6` | Stateless JWT token generation and verification |
-| OCR | Tess4J (Tesseract OCR) | `5.12.0` | Receipt image text extraction (`tesseract-ocr` in Docker) |
-| API Docs | SpringDoc OpenAPI | `2.6.0` | Swagger UI and OpenAPI 3 specification |
-| Mapping | MapStruct / Lombok | `1.5.5.Final` / `1.18.34` | Boilerplate reduction and DTO mapping |
-| Database | PostgreSQL (Supabase) | `16` (Docker / Supabase) | Production relational database via JDBC Session Pooler |
-| Migrations | Flyway (`flyway-database-postgresql`) | Managed by Spring Boot `3.3.4` | Versioned schema migrations (`V1`–`V3`) |
-| Dev/Test DB | H2 Database | Managed by Spring Boot `3.3.4` | In-memory PostgreSQL-mode database for local dev and tests |
-| Testing | JUnit 5 / Vitest | Boot `3.3.4` / `2.1.8` | Backend unit/integration tests and frontend store tests |
+### User Experience
+- Responsive React application structure.
+- Protected routes for authenticated areas.
+- Light/dark theme control.
+- Language selection and internationalisation setup.
+- Toast notifications and shared UI components.
 
 ---
 
-## 🏗️ System Architecture
+## 🧩 Platform Modules
+
+### 1. Expense Management
+
+The expense module provides the core transaction workflow. Users can record income and expenses, associate transactions with categories, and review or update their transaction history.
+
+The backend exposes transaction operations under `/api/v1/transactions`. It also supports CSV export. Category management is provided separately through `/api/v1/categories`.
+
+**Practical value:** users can keep transaction records organised and use them as the foundation for budgets and financial analysis.
+
+### 2. Budget Management
+
+Users can create monthly budget records and retrieve their current budget information. The service calculates budget status and exposes over-budget information used by the financial insights workflow.
+
+**Practical value:** budget envelopes make spending limits easier to monitor by category.
+
+### 3. Financial Analytics
+
+The reporting service produces spending summaries from transaction data. The implementation includes category breakdowns, merchant summaries, and financial summary values consumed by the dashboard and advisor features.
+
+**Practical value:** users can move from a list of transactions to a clearer view of spending behaviour.
+
+### 4. AI and Intelligent Insights
+
+The `AiAdvisorService` builds observations and recommended actions using recent spending summaries, budget status, and available financial-profile information. Its deterministic analysis can identify situations such as:
+
+- No transactions recorded during the analysed period.
+- Savings-rate patterns.
+- The largest spending category.
+- Merchant spending concentration.
+- Budgets that are over their configured limits.
+- Emergency savings runway relative to essential monthly expenses.
+- Existing debt totals supplied in the financial profile.
+
+The service defaults to deterministic analysis. When a non-fallback provider and API key are configured, it attempts the configured external AI completion endpoint and falls back to deterministic results if the live provider cannot be used.
+
+**Important:** the repository does not contain a separately trained machine-learning model for financial predictions. The implemented baseline is rule-based/deterministic analysis with an optional external AI-provider integration path.
+
+### 5. Goal, Career, and Wealth Planning — PEACE
+
+**PEACE means Personal Economic Advancement & Career Engine.** It is a module inside Budget Buddy, not the name of the overall product.
+
+The PEACE source code is organised around several capabilities:
+
+| Capability | Implementation area | Purpose |
+|---|---|---|
+| Career roadmap | `peace/roadmap` | Select an opportunity and manage a career roadmap |
+| Milestones | `RoadmapMilestone` | Track progress through roadmap milestones |
+| Daily planning | `peace/planner` | Retrieve daily plans and create or complete tasks |
+| Calendar | Planner calendar endpoint | View tasks across a date range |
+| Missed-day handling | `peace/planner` | Process missed days and reschedule work |
+| Pending tasks | `peace/pending-tasks` | Review, resolve, or carry forward unfinished tasks |
+| Opportunity discovery | `peace/opportunities` | Browse opportunities using supported filters |
+| Progress analytics | `peace/analytics` | Review progress information |
+| Wealth simulation | `WealthSimulationEngine` | Calculate scenario-based wealth projections |
+| Location intelligence | `LocationIntelligenceEngine` | Compare location-related financial considerations |
+
+The PEACE module combines longer-term direction with smaller daily actions so that users can organise and monitor their development.
+
+### 6. Receipt Management and OCR
+
+Receipt processing is implemented in the backend using `TesseractOcrService` and `ReceiptExtractionEngine`, with Tess4J declared in Maven dependencies.
+
+The general flow is:
+
+1. The user uploads a receipt image.
+2. The backend validates and stores the upload.
+3. The OCR service attempts to recognise text.
+4. The extraction engine parses recognised text into structured receipt fields.
+5. The parsed result is returned for review and can be associated with transaction records through the receipt workflow.
+
+OCR results depend on image quality, text clarity, layout, and the recognition engine. Extracted values should be reviewed before being treated as accurate financial records.
+
+### 7. Authentication, Profiles, and Notifications
+
+The user module provides registration, login, refresh-token, and logout operations. User and financial profile endpoints support profile information and preferences. Notifications can be retrieved and marked as read individually or in bulk.
+
+---
+
+## 🛠 Technology Stack
+
+Versions below are taken from the supplied `frontend/package.json`, `frontend/package-lock.json`, and `backend/pom.xml`. For frontend dependencies, `package.json` declares semver ranges; the lockfile records the resolved dependency versions.
+
+### Frontend
+
+[![React](https://img.shields.io/badge/React-18.3.1-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-%5E5.7.2-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-%5E6.0.3-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-%5E3.4.16-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+
+### Backend and Database Libraries
+
+[![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.java.com/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.4-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Maven](https://img.shields.io/badge/Maven-Project-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)](https://maven.apache.org/)
+[![MySQL Connector](https://img.shields.io/badge/MySQL%20Connector-JDBC-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://dev.mysql.com/doc/connector-j/en/)
+[![Flyway](https://img.shields.io/badge/Flyway-Database%20Migrations-CC0200?style=for-the-badge&logo=flyway&logoColor=white)](https://flywaydb.org/)
+
+### Security, OCR, and API Documentation
+
+[![Spring Security](https://img.shields.io/badge/Spring%20Security-Enabled-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)](https://spring.io/projects/spring-security)
+[![JWT](https://img.shields.io/badge/JWT-0.12.6-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)](https://github.com/jwtk/jjwt)
+[![Tess4J](https://img.shields.io/badge/Tess4J-5.12.0-4B8BBE?style=for-the-badge)](https://github.com/nguyenq/tess4j)
+[![OpenAPI](https://img.shields.io/badge/OpenAPI%20UI-2.6.0-6BA539?style=for-the-badge&logo=swagger&logoColor=white)](https://springdoc.org/)
+
+### DevOps and Hosting
+
+[![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![Netlify](https://img.shields.io/badge/Frontend-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://www.netlify.com/)
+[![Render](https://img.shields.io/badge/Backend-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://render.com/)
+[![GitHub](https://img.shields.io/badge/Source-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/SatishReddy2804/Budget-Buddy)
+
+### Technology Reference
+
+| Category | Technology | Version declared in supplied source | Purpose |
+|---|---|---:|---|
+| Frontend | React | `^18.3.1` | Component-based user interface |
+| Frontend | React DOM | `^18.3.1` | Browser rendering |
+| Language | TypeScript | `^5.7.2` | Typed frontend development |
+| Build tool | Vite | `^6.0.3` | Frontend development and production build |
+| Routing | React Router DOM | `^6.28.0` | Client-side routing |
+| Styling | Tailwind CSS | `^3.4.16` | Utility-first styling |
+| Data fetching | TanStack Query | `^5.62.0` | Server-state and query management |
+| HTTP client | Axios | `^1.7.9` | REST API communication |
+| State management | Zustand | `^5.0.2` | Client-side state |
+| Charts | Recharts | `^2.15.0` | Data visualisation |
+| Forms | React Hook Form | `^7.54.0` | Form state and handling |
+| Validation | Zod | `^3.24.1` | Schema validation |
+| Internationalisation | i18next | `^24.2.0` | Language support |
+| Backend language | Java | `17` | Backend runtime and language level |
+| Backend framework | Spring Boot | `3.3.4` | REST API and application framework |
+| Build tool | Maven | Configured in `pom.xml` | Backend dependency and build management |
+| Persistence | Spring Data JPA | Managed by Spring Boot | ORM and repository layer |
+| Security | Spring Security | Managed by Spring Boot | API security and authentication |
+| JWT | JJWT | `0.12.6` | JWT token handling |
+| Database driver | MySQL Connector/J | Managed by Spring Boot parent | MySQL JDBC connectivity in this repository snapshot |
+| Local database | H2 | Runtime dependency | In-memory development/test database |
+| Database migrations | Flyway Core / Flyway MySQL | Managed by Spring Boot parent | Versioned schema migrations |
+| OCR | Tess4J | `5.12.0` | Java integration for Tesseract OCR |
+| API documentation | Springdoc OpenAPI | `2.6.0` | OpenAPI and Swagger UI |
+| Containerisation | Docker | Dockerfile present | Containerised backend deployment |
+| Frontend hosting | Netlify | Platform-managed | Static frontend hosting |
+| Backend hosting | Render | Platform-managed | Backend hosting |
+
+> **Database configuration note — read before deploying:** The supplied ZIP's production configuration (`application-prod.yml`), Maven dependencies, and Flyway module configure **MySQL**, not PostgreSQL. The maintainer-provided live deployment details identify Supabase PostgreSQL, but that live database setup is not represented by this ZIP snapshot. Therefore, this README does not claim that this exact repository snapshot is configured to connect to Supabase PostgreSQL. Align the checked-in JDBC driver, Hibernate dialect, Flyway database module, and migration compatibility with the intended production database before using this ZIP as the reproducible deployment source.
+
+---
+
+## 🏗 System Architecture
+
+Budget Buddy uses a modular monolith backend: the application is organised into domain modules within one Spring Boot application rather than independently deployed microservices.
 
 ```mermaid
 flowchart TD
-    U[User Browser] -->|HTTPS| NETLIFY[Netlify CDN: React + TypeScript + Vite SPA]
-    NETLIFY -->|REST JSON + Bearer JWT| API[Render Docker Web Service: Spring Boot 3.3.4]
+    USER[User / Browser]
 
-    subgraph BE[Spring Boot Modular Backend]
-        SEC[Spring Security + JWT Filter]
-        EXP[Expense, Budget & Report Services]
-        OCR[ReceiptService + Tess4J OCR + Extraction Engine]
-        PEACE[PEACE Engine: Opportunities, Wealth, Planner, Locations]
-        AI[AiAdvisorService: Deterministic + Optional OpenAI]
-        SEC --> EXP
-        SEC --> OCR
-        SEC --> PEACE
-        SEC --> AI
+    subgraph FRONTEND["Frontend Application"]
+        UI[React + TypeScript UI]
+        ROUTES[React Router and Protected Routes]
+        API_CLIENT[Axios API Client]
+        UI --> ROUTES
+        ROUTES --> API_CLIENT
     end
 
-    API --> SEC
-    EXP -->|JDBC Pool| DB[(Supabase PostgreSQL via Session Pooler)]
-    PEACE -->|JDBC Pool| DB
-    OCR -->|Metadata| DB
-    OCR -->|Files| DISK[(Persistent Upload Disk: /var/data/uploads)]
-    AI -.->|Optional HTTPS when AI_API_KEY set| LLM[OpenAI-Compatible API]
+    subgraph BACKEND["Spring Boot Modular Monolith"]
+        SECURITY[Spring Security + JWT Filter]
+        AUTH[Authentication and User Module]
+        EXPENSE[Expense, Budget and Receipt Modules]
+        REPORTS[Reporting and Analytics]
+        AI[AI Advisor Service]
+        PEACE[PEACE Planning and Wealth Engines]
+        NOTIFY[Notification Module]
+
+        SECURITY --> AUTH
+        SECURITY --> EXPENSE
+        SECURITY --> REPORTS
+        SECURITY --> AI
+        SECURITY --> PEACE
+        SECURITY --> NOTIFY
+        EXPENSE --> REPORTS
+        REPORTS --> AI
+    end
+
+    subgraph DATA["Relational Persistence"]
+        DB[(Configured Relational Database)]
+        FILES[(Receipt Upload Storage)]
+    end
+
+    USER --> UI
+    API_CLIENT -->|HTTPS REST /api/v1| SECURITY
+    AUTH --> DB
+    EXPENSE --> DB
+    REPORTS --> DB
+    PEACE --> DB
+    NOTIFY --> DB
+    EXPENSE --> FILES
 ```
 
----
+The repository snapshot configures H2 for local development and MySQL for its production profile. The live deployment's reported Supabase PostgreSQL setup is not reflected in the supplied production configuration; see the database configuration note above.
 
 ## 🔄 Application Workflow
 
 ```mermaid
 flowchart TD
-    A[Landing Page] --> B[Register or Login]
-    B --> C{Onboarding Completed?}
-    C -- No --> D[Onboarding Wizard: Profile & Financial Goals]
-    D --> E[Main Dashboard]
-    C -- Yes --> E
+    A[Open Budget Buddy] --> B{Existing account?}
+    B -->|No| C[Register]
+    B -->|Yes| D[Login]
+    C --> E[Authenticated application]
+    D --> E
+    E --> F[Dashboard]
+    F --> G[Record income or expense]
+    F --> H[Create or review budgets]
+    F --> I[Review financial summaries]
+    F --> J[Upload and review receipt]
+    F --> K[Open PEACE]
 
-    E --> F[PEACE Wealth Engine]
-    E --> G[Smart Expense Manager]
+    G --> I
+    H --> I
+    J --> G
+    I --> L[Financial observations and actions]
 
-    F --> F1[Opportunity Discovery]
-    F1 --> F2[5-Phase Career Roadmap]
-    F2 --> F3[7-Task Daily Planner & Rescheduling]
-    F --> F4[Wealth Simulator & Location Comparison]
-    F3 --> F5[90-Day Progress Analytics]
-
-    G --> G1[Receipt Scanner & OCR Review]
-    G1 --> G2[Transactions & CSV Export]
-    G --> G3[Monthly Category Budgets]
-    G2 --> G4[Spending Reports & AI Advisor]
-    G3 --> G4
+    K --> M[Explore opportunities]
+    K --> N[Manage career roadmap]
+    K --> O[Plan daily tasks]
+    K --> P[Review progress]
+    K --> Q[Run wealth simulation]
 ```
 
----
+## 🗄 Database Architecture
 
-## 🗄️ Database Architecture
+### Database overview
 
-Database schemas are managed cleanly by **Flyway** (`V1__init_schema.sql`, `V2__seed_data.sql`, `V3__audit_enhancements.sql`) with Hibernate `ddl-auto: validate` in production.
+The repository contains three Flyway migration scripts:
 
-### Core Tables
-* **Identity & Profiles:** `users`, `refresh_tokens`, `user_profiles`, `financial_profiles`, `notifications`
-* **PEACE Engine:** `opportunities`, `career_roadmaps`, `roadmap_milestones`, `daily_plans`, `tasks`, `pending_tasks`, `rescheduling_history`
-* **Expense & Receipt Module:** `expense_categories`, `receipts`, `receipt_line_items`, `transactions`, `budgets`
+- `V1__init_schema.sql` — initial relational schema.
+- `V2__seed_data.sql` — seed data.
+- `V3__audit_enhancements.sql` — additional schema/index enhancement.
+
+The initial schema defines the following principal tables:
+
+| Table | Purpose |
+|---|---|
+| `users` | User account records |
+| `refresh_tokens` | Refresh-token records associated with users |
+| `user_profiles` | Personal profile details |
+| `financial_profiles` | Financial profile information |
+| `opportunities` | PEACE opportunity catalogue |
+| `career_roadmaps` | User career roadmaps |
+| `roadmap_milestones` | Milestones belonging to roadmaps |
+| `daily_plans` | User daily plans |
+| `tasks` | Tasks associated with plans and users |
+| `pending_tasks` | Tasks requiring follow-up |
+| `rescheduling_history` | History of task rescheduling |
+| `expense_categories` | Expense categories |
+| `receipts` | Uploaded receipt metadata and processing status |
+| `receipt_line_items` | Extracted line items associated with receipts |
+| `transactions` | Income and expense transaction records |
+| `budgets` | User budget records |
+| `notifications` | User notification records |
+
+### Entity relationship diagram
+
+The following diagram focuses on the explicit foreign-key relationships defined in `V1__init_schema.sql`.
 
 ```mermaid
 erDiagram
-    users ||--o{ refresh_tokens : holds
-    users ||--|| user_profiles : has
-    users ||--|| financial_profiles : has
-    users ||--o{ career_roadmaps : owns
-    users ||--o{ daily_plans : schedules
-    users ||--o{ tasks : executes
-    users ||--o{ pending_tasks : tracks
-    users ||--o{ rescheduling_history : logs
-    users ||--o{ receipts : uploads
-    users ||--o{ transactions : records
-    users ||--o{ budgets : sets
-    users ||--o{ notifications : receives
+    USERS ||--o{ REFRESH_TOKENS : has
+    USERS ||--o{ USER_PROFILES : has
+    USERS ||--o{ FINANCIAL_PROFILES : has
+    USERS ||--o{ CAREER_ROADMAPS : owns
+    USERS ||--o{ DAILY_PLANS : owns
+    USERS ||--o{ TASKS : owns
+    USERS ||--o{ PENDING_TASKS : owns
+    USERS ||--o{ RESCHEDULING_HISTORY : records
+    USERS ||--o{ RECEIPTS : uploads
+    USERS ||--o{ TRANSACTIONS : records
+    USERS ||--o{ BUDGETS : creates
+    USERS ||--o{ NOTIFICATIONS : receives
 
-    career_roadmaps ||--o{ roadmap_milestones : contains
-    daily_plans ||--o{ tasks : includes
-    tasks ||--o{ pending_tasks : deferred_as
-    receipts ||--o{ receipt_line_items : parses
-    receipts ||--o{ transactions : linked_to
-    expense_categories ||--o{ transactions : categorizes
-    expense_categories ||--o{ budgets : limits
+    CAREER_ROADMAPS ||--o{ ROADMAP_MILESTONES : contains
+    DAILY_PLANS ||--o{ TASKS : contains
+    TASKS ||--o{ PENDING_TASKS : may_generate
+    RECEIPTS ||--o{ RECEIPT_LINE_ITEMS : contains
+    RECEIPTS o|--o{ TRANSACTIONS : linked_to
+    EXPENSE_CATEGORIES o|--o{ TRANSACTIONS : categorises
+    EXPENSE_CATEGORIES ||--o{ BUDGETS : groups
+
+    USERS {
+        bigint id PK
+    }
+    REFRESH_TOKENS {
+        bigint id PK
+        bigint user_id FK
+    }
+    USER_PROFILES {
+        bigint id PK
+        bigint user_id FK
+    }
+    FINANCIAL_PROFILES {
+        bigint id PK
+        bigint user_id FK
+    }
+    OPPORTUNITIES {
+        bigint id PK
+    }
+    CAREER_ROADMAPS {
+        bigint id PK
+        bigint user_id FK
+    }
+    ROADMAP_MILESTONES {
+        bigint id PK
+        bigint roadmap_id FK
+    }
+    DAILY_PLANS {
+        bigint id PK
+        bigint user_id FK
+    }
+    TASKS {
+        bigint id PK
+        bigint daily_plan_id FK
+        bigint user_id FK
+    }
+    PENDING_TASKS {
+        bigint id PK
+        bigint user_id FK
+        bigint original_task_id FK
+    }
+    RESCHEDULING_HISTORY {
+        bigint id PK
+        bigint user_id FK
+    }
+    EXPENSE_CATEGORIES {
+        bigint id PK
+    }
+    RECEIPTS {
+        bigint id PK
+        bigint user_id FK
+    }
+    RECEIPT_LINE_ITEMS {
+        bigint id PK
+        bigint receipt_id FK
+    }
+    TRANSACTIONS {
+        bigint id PK
+        bigint user_id FK
+        bigint receipt_id FK
+        bigint category_id FK
+    }
+    BUDGETS {
+        bigint id PK
+        bigint user_id FK
+        bigint category_id FK
+    }
+    NOTIFICATIONS {
+        bigint id PK
+        bigint user_id FK
+    }
 ```
+
+The diagram represents the foreign-key relationships explicitly declared in the initial migration. `OPPORTUNITIES` is shown as a standalone catalogue table because the migration does not declare a direct foreign key from it in the schema shown.
 
 ---
 
-## 🔌 API Architecture
+## 🔌 API Reference
 
-All endpoints below are verified directly from the Spring Boot controllers under `/api/v1` (plus `/actuator/health` for health checks).
+The backend exposes versioned REST endpoints under `/api/v1`. The table below is derived from controller request mappings in the supplied source tree. It is a route overview, not a complete OpenAPI contract.
 
-| Module | HTTP Method | Endpoint | Purpose |
-| :--- | :--- | :--- | :--- |
-| **Authentication** | `POST` | `/api/v1/auth/register` | Register a new user account and issue tokens |
-| **Authentication** | `POST` | `/api/v1/auth/login` | Authenticate credentials and issue JWT + refresh token |
-| **Authentication** | `POST` | `/api/v1/auth/refresh-token` | Rotate refresh token and issue new access JWT |
-| **Authentication** | `POST` | `/api/v1/auth/logout` | Revoke active user refresh tokens |
-| **User & Profile** | `GET` | `/api/v1/users/me` | Fetch authenticated user summary and onboarding status |
-| **User & Profile** | `GET`, `POST` | `/api/v1/users/profile` | Get or save career/skills/availability profile |
-| **User & Profile** | `GET`, `POST` | `/api/v1/users/financial-profile` | Get or save income, savings, expenses, debts, and wealth target |
-| **User & Profile** | `PUT` | `/api/v1/users/change-password`, `/api/v1/users/preferences` | Update password, language, or theme preference |
-| **User & Profile** | `GET`, `DELETE` | `/api/v1/users/export`, `/api/v1/users/account` | Export user data as JSON or delete account + uploaded files |
-| **PEACE Core** | `GET` | `/api/v1/peace/overview` | Fetch profile, financial profile, and baseline wealth simulation |
-| **PEACE Core** | `POST` | `/api/v1/peace/simulate` | Run multi-scenario deterministic wealth simulation |
-| **PEACE Core** | `GET` | `/api/v1/peace/locations` | Compare living costs and estimated net savings across cities |
-| **Opportunities** | `GET` | `/api/v1/opportunities`, `/api/v1/opportunities/{id}` | Personalized ranked opportunities or single opportunity details |
-| **Roadmaps** | `GET`, `POST`, `PATCH` | `/api/v1/roadmaps/active`, `/select-opportunity/{id}`, `/milestones/{id}/toggle`, `/{id}/status` | Manage active 5-phase career roadmap and milestones |
-| **Daily Planner** | `GET`, `POST` | `/api/v1/plans/daily`, `/tasks`, `/tasks/{id}/toggle`, `/missed-day`, `/calendar` | Generate daily plan, toggle tasks, reschedule missed days, calendar view |
-| **Pending Tasks** | `GET`, `POST` | `/api/v1/pending-tasks`, `/{id}/resolve`, `/{id}/carry-forward` | List, resolve, or carry forward deferred tasks |
-| **Analytics** | `GET` | `/api/v1/analytics/progress` | Fetch 90-day heatmap, completion rates, and streaks |
-| **Categories** | `GET`, `POST` | `/api/v1/categories` | List available categories or create custom user category |
-| **Receipts** | `POST`, `GET`, `DELETE` | `/api/v1/receipts/upload`, `/{id}`, `/{id}/file` | Upload/OCR receipt image, fetch metadata, download/delete image |
-| **Transactions** | `GET`, `POST`, `PUT`, `DELETE` | `/api/v1/transactions`, `/{id}`, `/export/csv` | CRUD, search/filter/paginate transactions, and export CSV |
-| **Budgets & Reports** | `GET`, `POST`, `DELETE` | `/api/v1/budgets`, `/{id}`, `/api/v1/reports/summary` | Manage monthly category budgets and retrieve spending summary |
-| **AI Advisor** | `GET` | `/api/v1/ai/financial-insights`, `/api/v1/ai/task-advice` | Generate educational spending insights or task execution advice |
-| **Notifications** | `GET`, `PUT` | `/api/v1/notifications`, `/{id}/read`, `/read-all` | List and mark user notifications as read |
+### Authentication and users
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/api/v1/auth/register` | Register an account |
+| `POST` | `/api/v1/auth/login` | Authenticate a user |
+| `POST` | `/api/v1/auth/refresh-token` | Refresh access credentials |
+| `POST` | `/api/v1/auth/logout` | Log out / process token revocation |
+| `GET` | `/api/v1/users/me` | Retrieve current user information |
+| `GET` | `/api/v1/users/profile` | Retrieve profile |
+| `POST` | `/api/v1/users/profile` | Create or update profile |
+| `GET` | `/api/v1/users/financial-profile` | Retrieve financial profile |
+| `POST` | `/api/v1/users/financial-profile` | Create or update financial profile |
+| `PUT` | `/api/v1/users/change-password` | Change account password |
+| `PUT` | `/api/v1/users/preferences` | Update user preferences |
+| `GET` | `/api/v1/users/export` | Export user data |
+| `DELETE` | `/api/v1/users/account` | Delete user account |
+
+### Expenses, budgets, receipts, and reports
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/v1/categories` | List expense categories |
+| `POST` | `/api/v1/categories` | Create a category |
+| `GET` | `/api/v1/transactions` | List transactions |
+| `POST` | `/api/v1/transactions` | Create a transaction |
+| `PUT` | `/api/v1/transactions/{id}` | Update a transaction |
+| `DELETE` | `/api/v1/transactions/{id}` | Delete a transaction |
+| `GET` | `/api/v1/transactions/export/csv` | Export transactions as CSV |
+| `GET` | `/api/v1/budgets` | List budgets |
+| `POST` | `/api/v1/budgets` | Create a budget |
+| `DELETE` | `/api/v1/budgets/{id}` | Delete a budget |
+| `POST` | `/api/v1/receipts/upload` | Upload and process a receipt image |
+| `GET` | `/api/v1/receipts/{id}` | Retrieve receipt details |
+| `GET` | `/api/v1/receipts/{id}/file` | Retrieve receipt file |
+| `DELETE` | `/api/v1/receipts/{id}` | Delete a receipt |
+| `GET` | `/api/v1/reports/summary` | Retrieve spending summary |
+
+### AI and notifications
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/v1/ai/financial-insights` | Retrieve financial observations and suggested actions |
+| `GET` | `/api/v1/ai/task-advice` | Retrieve task-related advice |
+| `GET` | `/api/v1/notifications` | List notifications |
+| `PUT` | `/api/v1/notifications/{id}/read` | Mark a notification as read |
+| `PUT` | `/api/v1/notifications/read-all` | Mark all notifications as read |
+
+### PEACE
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/v1/peace/overview` | Retrieve PEACE overview |
+| `POST` | `/api/v1/peace/simulate` | Run wealth simulation |
+| `GET` | `/api/v1/peace/locations` | Compare location-related financial information |
+| `GET` | `/api/v1/opportunities` | List/filter opportunities |
+| `GET` | `/api/v1/opportunities/{id}` | Retrieve an opportunity |
+| `GET` | `/api/v1/roadmaps/active` | Retrieve active roadmap |
+| `POST` | `/api/v1/roadmaps/select-opportunity/{opportunityId}` | Create/select roadmap from opportunity |
+| `POST` | `/api/v1/roadmaps/milestones/{milestoneId}/toggle` | Toggle milestone completion |
+| `PATCH` | `/api/v1/roadmaps/{roadmapId}/status` | Update roadmap status |
+| `GET` | `/api/v1/plans/daily` | Retrieve daily plan |
+| `POST` | `/api/v1/plans/tasks` | Create a task |
+| `POST` | `/api/v1/plans/tasks/{taskId}/toggle` | Update task completion |
+| `POST` | `/api/v1/plans/missed-day` | Handle a missed planning day |
+| `GET` | `/api/v1/plans/calendar` | Retrieve tasks for a calendar range |
+| `GET` | `/api/v1/pending-tasks` | List pending tasks |
+| `POST` | `/api/v1/pending-tasks/{id}/resolve` | Resolve a pending task |
+| `POST` | `/api/v1/pending-tasks/{id}/carry-forward` | Carry a pending task forward |
+| `GET` | `/api/v1/analytics/progress` | Retrieve PEACE progress analytics |
+
+### API documentation
+
+Springdoc OpenAPI is configured in the backend. When enabled in the running environment, the source configuration sets the API docs path to `/api-docs` and Swagger UI path to `/swagger-ui.html`.
 
 ---
 
 ## 📁 Project Structure
 
+The following is a compact view of the important folders and files in the supplied repository archive.
+
 ```text
 Budget-Buddy/
-├── .github/workflows/
-│   └── ci.yml                          # GitHub Actions CI (Frontend test/build + Backend test/Docker)
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── backend/
-│   ├── src/main/java/com/budgetbuddy/platform/
-│   │   ├── ai/                         # Hybrid AI Financial Advisor
-│   │   ├── common/                     # ApiResponse, PageResponse, Exceptions, DataInitializer, StartupLogger
-│   │   ├── expense/                    # Transactions, Budgets, Categories, Reports, Receipts & Tess4J OCR
-│   │   ├── notification/               # User notification endpoints
-│   │   ├── peace/                      # Opportunity, Roadmap, Planner, Wealth, Location, Analytics engines
-│   │   ├── security/                   # SecurityConfig, JwtTokenProvider, JwtAuthenticationFilter
-│   │   └── user/                       # Auth, UserProfile, FinancialProfile, Export & Account Deletion
-│   ├── src/main/resources/
-│   │   ├── application.yml             # Shared base config
-│   │   ├── application-dev.yml         # Local H2 (PostgreSQL mode) dev config
-│   │   ├── application-prod.yml        # Supabase PostgreSQL + Flyway production config
-│   │   └── db/migration/               # V1__init_schema.sql, V2__seed_data.sql, V3__audit_enhancements.sql
-│   ├── src/test/java/                  # JUnit 5 unit & integration tests
-│   ├── Dockerfile                      # Multi-stage Maven (Java 17) + Tesseract OCR runtime
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/com/budgetbuddy/platform/
+│   │   │   │   ├── ai/
+│   │   │   │   ├── common/
+│   │   │   │   ├── expense/
+│   │   │   │   ├── notification/
+│   │   │   │   ├── peace/
+│   │   │   │   ├── security/
+│   │   │   │   └── user/
+│   │   │   └── resources/
+│   │   │       ├── db/migration/
+│   │   │       ├── application.yml
+│   │   │       └── application-prod.yml
+│   │   └── test/java/com/budgetbuddy/platform/
+│   ├── Dockerfile
 │   └── pom.xml
 ├── frontend/
 │   ├── public/
-│   │   ├── _redirects                  # Netlify SPA fallback rule
-│   │   └── vite.svg
 │   ├── src/
-│   │   ├── api/client.ts               # Typed Axios client + JWT interceptor + refresh rotation
-│   │   ├── components/                 # Navbar, Sidebar, ProtectedRoute, Footer, UI controls
-│   │   ├── features/                   # Auth, Onboarding, Dashboard, PEACE views, Expense & OCR views, Settings
-│   │   ├── i18n/                       # 8-language localization setup
-│   │   ├── store/                      # Zustand auth & toast stores
-│   │   └── types/                      # TypeScript interfaces
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── features/
+│   │   │   ├── auth/
+│   │   │   ├── dashboard/
+│   │   │   ├── expenses/
+│   │   │   ├── onboarding/
+│   │   │   ├── peace/
+│   │   │   └── settings/
+│   │   ├── i18n/
+│   │   ├── store/
+│   │   └── types/
 │   ├── .env.example
 │   ├── netlify.toml
-│   ├── package.json
-│   └── vite.config.ts
-├── docker-compose.yml                  # Local PostgreSQL 16 + Backend + Frontend stack
-├── netlify.toml                        # Root Netlify monorepo build config
-├── render.yaml                         # Render Docker Web Service blueprint
+│   └── package.json
+├── BUDGET_BUDDY_COMPLETION_AUDIT.md
+├── docker-compose.yml
+├── netlify.toml
+├── render.yaml
 └── README.md
 ```
 
----
-
-## 💻 Installation and Local Setup
+## 💻 Local Installation and Setup
 
 ### Prerequisites
-* **Java JDK 17**
-* **Apache Maven 3.9+**
-* **Node.js 20+** and **npm**
-* *(Optional)* **Docker & Docker Compose** for running with PostgreSQL locally
 
-### 1. Clone the Repository
+Install the following tools before starting:
+
+- Git
+- Node.js and npm (use a Node.js release supported by the installed Vite version)
+- Java Development Kit (JDK) 17
+- Maven (or use the Maven wrapper if one is added to the repository)
+- A database compatible with the active Spring profile
+- Tesseract OCR runtime if you intend to use local receipt OCR
+
+### 1. Clone the repository
+
 ```bash
 git clone https://github.com/SatishReddy2804/Budget-Buddy.git
 cd Budget-Buddy
 ```
 
-### 2. Backend Setup (Local Dev with H2 PostgreSQL Mode)
-By default, the `dev` profile runs an in-memory H2 database in `MODE=PostgreSQL`, so you can boot immediately without external credentials:
-```bash
-cd backend
-mvn spring-boot:run
-```
-* **API Base URL:** `http://localhost:8080/api/v1`
-* **Swagger UI:** `http://localhost:8080/swagger-ui.html`
-* **H2 Console:** `http://localhost:8080/h2-console` (`jdbc:h2:mem:budgetbuddy`)
+### 2. Configure and run the frontend
 
-### 3. Frontend Setup
 ```bash
 cd frontend
 npm install
 ```
-Create `frontend/.env.local` if you want to point explicitly to a custom backend URL (defaults to `http://localhost:8080/api/v1` in dev):
+
+Create a local `.env` file in the `frontend` directory. The frontend API client supports both `VITE_API_URL` and `VITE_API_BASE_URL`.
+
 ```env
-VITE_API_URL=http://localhost:8080
+VITE_API_URL=http://localhost:8080/api/v1
 ```
-Start the Vite dev server:
+
+Start the Vite development server:
+
 ```bash
 npm run dev
 ```
-* **Local Frontend:** `http://localhost:5173`
 
-### 4. Local Full-Stack with Docker Compose (PostgreSQL 16 + Backend + Frontend)
+Create a production build:
+
 ```bash
+npm run build
+```
+
+Run frontend tests:
+
+```bash
+npm test
+```
+
+### 3. Configure and run the backend
+
+Open a second terminal:
+
+```bash
+cd backend
+```
+
+The default `application.yml` profile uses an in-memory H2 database and configures the local server to use port `8080`. For a local default run:
+
+```bash
+mvn spring-boot:run
+```
+
+Build the backend:
+
+```bash
+mvn clean package
+```
+
+Run backend tests:
+
+```bash
+mvn test
+```
+
+### 4. Database configuration
+
+The supplied repository currently has these database settings:
+
+- Default/local profile: H2 in-memory database.
+- Production profile: MySQL JDBC driver, MySQL Hibernate dialect, and Flyway MySQL module.
+
+The production profile reads its connection values from environment variables. Do not assume that the Supabase PostgreSQL deployment can be reproduced from this ZIP without first reconciling the repository's MySQL configuration with the deployed database.
+
+### 5. Docker
+
+A backend Dockerfile and a root `docker-compose.yml` are present. The Render Blueprint uses the backend Dockerfile. Review the Docker and Compose configuration before running a local container so that the correct database and required environment variables are supplied.
+
+```bash
+docker compose config
 docker compose up --build
 ```
-* **Frontend:** `http://localhost:3000`
-* **Backend:** `http://localhost:8080/api/v1`
+
+Stop the services with:
+
+```bash
+docker compose down
+```
 
 ---
 
 ## ☁️ Production Deployment
 
-| Component | Platform | Deployment Method | Live / Target Endpoint |
-| :--- | :--- | :--- | :--- |
-| **Frontend** | Netlify | React + Vite static SPA (`base: frontend`, `publish: dist`) | [https://budgetbuddy6.netlify.app](https://budgetbuddy6.netlify.app) |
-| **Backend** | Render | Docker Web Service (`./backend/Dockerfile`, Java 17) | [https://budget-buddy-a391.onrender.com](https://budget-buddy-a391.onrender.com) |
-| **Database** | Supabase | Managed PostgreSQL via Session Pooler JDBC + Flyway | External managed service |
-| **Source Control** | GitHub | `SatishReddy2804/Budget-Buddy` (`main` branch) | [Repository](https://github.com/SatishReddy2804/Budget-Buddy) |
+### Public application endpoints
 
-### How It Connects
-1. Users access the React SPA hosted on **Netlify**.
-2. The frontend sends HTTPS requests (with `Authorization: Bearer <token>`) to the **Render** backend URL configured via `VITE_API_URL`.
-3. The Spring Boot backend connects securely (`sslmode=require`) to **Supabase PostgreSQL** via the **Session Pooler** using server-side Render environment variables, initializes/validates schema migrations via **Flyway**, and stores uploaded receipt images on the Render persistent disk (`/var/data/uploads`).
+| Component | Platform | URL |
+|---|---|---|
+| Frontend | Netlify | [budgetbuddy6.netlify.app](https://budgetbuddy6.netlify.app) |
+| Backend API | Render | [budget-buddy-a391.onrender.com](https://budget-buddy-a391.onrender.com) |
+| Source code | GitHub | [SatishReddy2804/Budget-Buddy](https://github.com/SatishReddy2804/Budget-Buddy) |
+| Database | Maintainer-reported deployment | Supabase PostgreSQL |
+
+### Deployment architecture
+
+```mermaid
+flowchart TD
+    DEV[Developer] -->|Push source changes| GH[GitHub Repository]
+    GH -->|Frontend build source| NETLIFY[Netlify]
+    GH -->|Backend Docker source| RENDER[Render]
+    USER[End User] -->|HTTPS| NETLIFY
+    NETLIFY -->|REST requests /api/v1| RENDER
+    RENDER -->|Database connection| DB[(Production Database)]
+    RENDER -->|Receipt files| DISK[Render Persistent Disk]
+```
+
+The supplied Render Blueprint specifies a Docker-based backend service, a health-check path of `/actuator/health`, and a persistent disk mounted at `/var/data/uploads` for uploads. The Netlify configuration builds the frontend from the `frontend` directory using `npm run build` and publishes `dist`.
+
+**Production database caveat:** the deployment details supplied by the project maintainer identify Supabase PostgreSQL. However, the uploaded repository snapshot's production configuration currently selects MySQL. The deployment diagram therefore labels the database generically. Confirm that the source branch used for the live Render service has PostgreSQL-compatible dependencies and configuration before treating this ZIP as the exact deployed backend source.
+
+### Frontend deployment (Netlify)
+
+The root `netlify.toml` configures:
+
+- Base directory: `frontend`
+- Build command: `npm run build`
+- Publish directory: `dist`
+- SPA fallback to `index.html`
+- Security-related response headers
+
+The frontend API client reads `VITE_API_URL` first, then `VITE_API_BASE_URL`. Set the selected variable to the backend base URL, including `/api/v1`, or to the backend origin (the client appends `/api/v1` when missing).
+
+### Backend deployment (Render)
+
+The supplied `render.yaml` configures:
+
+- Docker runtime.
+- Dockerfile: `./backend/Dockerfile`.
+- Docker context: `./backend`.
+- Oregon region.
+- Health check: `/actuator/health`.
+- Persistent upload disk mounted at `/var/data/uploads`.
+- Production Spring profile.
+- Database, JWT, CORS, and AI provider environment variables.
+
+Store all private values in Render's environment-variable settings. Do not put secrets in frontend variables or commit them to Git.
 
 ---
 
 ## 🔐 Environment Variables
 
-### Frontend (Netlify)
-| Variable | Application | Purpose | Sensitive? |
-| :--- | :--- | :--- | :---: |
-| `VITE_API_URL` | Frontend | Public URL of the Render backend (`https://budget-buddy-a391.onrender.com`) | No |
+Variable names below are taken from the frontend API client, application configuration, and Render Blueprint. Only configure the variables required by the profile and features you are using.
 
-### Backend (Render)
-| Variable | Application | Purpose | Sensitive? |
-| :--- | :--- | :--- | :---: |
-| `SPRING_PROFILES_ACTIVE` | Backend | Activates `prod` profile (`application-prod.yml`) | No |
-| `PORT` | Backend | Port assigned by Render (default `10000`) | No |
-| `SUPABASE_DB_HOST` | Backend | Supabase Session Pooler hostname | No |
-| `SUPABASE_DB_PORT` | Backend | Supabase Session Pooler port (`5432`) | No |
-| `SUPABASE_DB_NAME` | Backend | Supabase database name (`postgres`) | No |
-| `SUPABASE_DB_USER` | Backend | Supabase Session Pooler user (`postgres.<project-ref>`) | **Yes** |
-| `SUPABASE_DB_PASSWORD` | Backend | Supabase PostgreSQL password | **Yes** |
-| `SUPABASE_DB_SSLMODE` | Backend | Enforces TLS (`require`) | No |
-| `JWT_SECRET` | Backend | Cryptographic HMAC signing secret (32+ bytes; fail-fast in `prod` if weak/missing) | **Yes** |
-| `UPLOAD_DIR` | Backend | Persistent disk mount path (`/var/data/uploads`) | No |
-| `CORS_ALLOWED_ORIGINS` | Backend | Allowed Netlify origin (`https://budgetbuddy6.netlify.app`) | No |
-| `AI_PROVIDER` | Backend | `fallback` (deterministic) or `openai` | No |
-| `AI_API_KEY` | Backend | Optional OpenAI-compatible API key | **Yes** |
-| `AI_MODEL` | Backend | Model identifier (default `gpt-4o-mini`) | No |
+### Frontend
 
-> **Security Reminder:** Never place `SUPABASE_DB_*`, `JWT_SECRET`, or `AI_API_KEY` in Netlify environment variables or commit `.env` files to Git.
+| Variable | Purpose | Sensitive? |
+|---|---|---|
+| `VITE_API_URL` | Preferred API base URL; frontend client appends `/api/v1` if it is missing | No |
+| `VITE_API_BASE_URL` | Alternative API base URL used when `VITE_API_URL` is not set | No |
+
+Example local configuration:
+
+```env
+VITE_API_URL=http://localhost:8080/api/v1
+```
+
+Vite exposes `VITE_` variables to browser code. Never store passwords, private API keys, database credentials, or JWT signing secrets in frontend environment variables.
+
+### Backend
+
+| Variable | Purpose | Sensitive? |
+|---|---|---|
+| `PORT` | HTTP port used by the server/container | No |
+| `SPRING_PROFILES_ACTIVE` | Selects the Spring profile, such as `prod` | No |
+| `SPRING_DATASOURCE_URL` | JDBC URL override for the default datasource configuration | Yes — may contain credentials |
+| `SPRING_DATASOURCE_USERNAME` | Datasource username override | Yes |
+| `SPRING_DATASOURCE_PASSWORD` | Datasource password override | Yes |
+| `SPRING_DATASOURCE_DRIVER` | Optional datasource driver override in the default configuration | No |
+| `DATABASE_URL` | Production JDBC URL fallback used by `application-prod.yml` | Yes — may contain credentials |
+| `DB_USERNAME` | Production database username fallback | Yes |
+| `DB_PASSWORD` | Production database password fallback | Yes |
+| `JWT_SECRET` | Secret used to sign/verify JWTs in production | Yes |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated allowed frontend origins | No |
+| `UPLOAD_DIR` | Filesystem directory used for uploaded receipt files | No |
+| `AI_PROVIDER` | Selects the configured AI provider or `fallback` mode | No |
+| `AI_API_KEY` | API credential for the optional external AI provider | Yes |
+| `AI_MODEL` | Model identifier passed to the configured AI provider | No |
+| `AI_BASE_URL` | Base URL for the optional AI completion endpoint | No |
+| `SERVER_ADDRESS` | Server bind address in the default profile | No |
+
+Example placeholders only — replace them locally or in your hosting dashboard. Do not commit actual values:
+
+```env
+SPRING_PROFILES_ACTIVE=prod
+PORT=10000
+DATABASE_URL=YOUR_JDBC_CONNECTION_URL
+DB_USERNAME=YOUR_DATABASE_USERNAME
+DB_PASSWORD=YOUR_DATABASE_PASSWORD
+JWT_SECRET=YOUR_LONG_RANDOM_SECRET
+CORS_ALLOWED_ORIGINS=https://your-frontend-domain.example
+UPLOAD_DIR=/var/data/uploads
+AI_PROVIDER=fallback
+AI_API_KEY=
+AI_MODEL=YOUR_CONFIGURED_MODEL
+```
+
+> The production datasource in the supplied `application-prod.yml` explicitly uses the MySQL driver and MySQL dialect. A PostgreSQL JDBC URL alone is not sufficient to switch this source snapshot to PostgreSQL; the driver, dialect, Flyway module, and SQL migration compatibility must also be aligned.
 
 ---
 
 ## 🧪 Testing and Quality Assurance
 
-* **Backend Testing (`JUnit 5`, `Mockito`, `Spring Boot Test`):**
-  * `BudgetBuddyIntegrationTest` — Cross-user data isolation, refresh-token rotation and revoked-token rejection, PDF rejection, invalid image signature rejection, and honest `FAILED` OCR handling.
-  * `FlywayPostgreSqlMigrationTest` — Executes `V1`, `V2`, and `V3` Flyway migrations in H2 `MODE=PostgreSQL` and verifies seeded categories and opportunities.
-  * `AdaptiveSchedulingEngineTest` — Verifies user `dailyAvailableHours` scaling, duplicate `PendingTask` prevention, and completed task preservation.
-  * `WealthSimulationEngineTest` — Verifies compound scenarios, zero-growth math, negative cash-flow detection, and business profit separation.
-  * `ReceiptExtractionEngineTest` & `SecurityAndAuthTest` — Verifies receipt parsing, BCrypt hashing, and `JwtTokenProvider` production fail-fast checks.
-  * **Latest Verified Run:** `mvn clean package` passed (`17 / 17` tests, `0` failures, `0` errors).
-* **Frontend Testing (`Vitest`, `React Testing Library`):**
-  * `useAuthStore.test.ts` — Verifies auth store login/logout state, `localStorage` persistence, and theme updates.
-  * **Latest Verified Run:** `npm test` passed (`4 / 4` tests) and `npm run build` (`tsc && vite build`) succeeded with `0` errors.
-* **Note:** Docker image builds (`docker build`) were not executed locally because the Docker CLI is not installed on the local Windows build host.
+### Test tooling found in the repository
+
+| Area | Framework / tool | Tests found |
+|---|---|---|
+| Backend | Spring Boot Test / JUnit 5 | Integration, receipt extraction, PEACE engines, security/authentication |
+| Backend security | Spring Security Test | Security-related test dependency |
+| Frontend | Vitest | Authentication store test |
+| Frontend | Testing Library / jest-dom | UI test utilities are declared |
+
+### Backend test classes
+
+- `BudgetBuddyIntegrationTest`
+- `ReceiptExtractionEngineTest`
+- `AdaptiveSchedulingEngineTest`
+- `WealthSimulationEngineTest`
+- `SecurityAndAuthTest`
+
+The integration test source includes checks for user data isolation, refresh-token rotation/reuse rejection, and receipt upload validation behaviour.
+
+### Frontend test
+
+- `frontend/src/store/useAuthStore.test.ts`
+
+### Run the checks
+
+```bash
+# Frontend
+cd frontend
+npm test
+npm run build
+
+# Backend
+cd ../backend
+mvn test
+mvn clean package
+```
+
+**Execution status:** the test files and test scripts are present in the supplied archive. This README generation did not execute the test suites, so no passing test count, coverage percentage, or successful CI result is claimed.
+
+The repository also includes `.github/workflows/ci.yml`; inspect the workflow file in GitHub to review the configured automated checks.
 
 ---
 
-## 📚 Documentation and Project Reports
+## 📚 Project Documentation
+
+The supplied ZIP contains the following Markdown documentation file:
 
 | Document | Description |
-| :--- | :--- |
-| [Budget Buddy Completion Audit](./BUDGET_BUDDY_COMPLETION_AUDIT.md) | Codebase audit, functionality review, and gap findings |
-| [Final Completion Report](./BUDGET_BUDDY_FINAL_COMPLETION_REPORT.md) | Summary of implemented security, OCR, PEACE, AI, and expense fixes |
-| [Final Deployment Audit](./BUDGET_BUDDY_FINAL_DEPLOYMENT_AUDIT.md) | Production deployment and Supabase configuration audit |
-| [Production Deployment Report](./BUDGET_BUDDY_PRODUCTION_DEPLOYMENT_REPORT.md) | PostgreSQL migration, build results, and deployment status |
-| [Production Environment Variables](./BUDGET_BUDDY_PRODUCTION_ENVIRONMENT_VARIABLES.md) | Complete Render and Netlify environment variable reference |
-| [Supabase Setup Guide](./SUPABASE_SETUP_GUIDE.md) | Step-by-step Supabase PostgreSQL & Session Pooler setup |
-| [Render Backend Deployment Guide](./RENDER_BACKEND_DEPLOYMENT_GUIDE.md) | Render Docker Web Service deployment instructions |
-| [Render Environment Variables](./RENDER_ENVIRONMENT_VARIABLES.md) | Render backend configuration reference |
-| [Netlify Frontend Deployment Guide](./NETLIFY_FRONTEND_DEPLOYMENT_GUIDE.md) | Netlify SPA build and CORS integration guide |
-| [Netlify Environment Variables](./NETLIFY_ENVIRONMENT_VARIABLES.md) | Netlify frontend configuration reference |
+|---|---|
+| [Budget Buddy Completion Audit](BUDGET_BUDDY_COMPLETION_AUDIT.md) | Codebase audit, feature-to-code review, and gap analysis |
+
+The other requested reports — final completion report, final deployment audit, production deployment report, environment-variable guides, Netlify deployment guide, Render deployment guide, and Supabase setup guide — were **not present in the supplied ZIP**, so they are not linked here.
+
+## 🧾 Engineering References
+
+The following commit URLs were supplied with the README requirements. The ZIP itself does not contain the `.git` directory, so commit metadata could not be independently inspected from the archive.
+
+- [Bug fixes](https://github.com/SatishReddy2804/Budget-Buddy/commit/a95561535316b5abcda31b68d5d94e8c857bae03)
+- [Codebase audit and security/OCR/PEACE/AI fixes](https://github.com/SatishReddy2804/Budget-Buddy/commit/295234346411e0f1d8fb95c3afe2b978b727299a)
+- [Production database and deployment configuration](https://github.com/SatishReddy2804/Budget-Buddy/commit/a2858e92f5f737d305296d01a319ec79915ad05)
+- [PostgreSQL migration and production deployment configuration](https://github.com/SatishReddy2804/Budget-Buddy/commit/cde36d15e934573623266bc1080bfc0502fbbd5)
 
 ---
 
-## 📌 Repository Activity
+## 🔒 Security Considerations
 
-* [Bug fixes](https://github.com/SatishReddy2804/Budget-Buddy/commit/a95561535316b5abcda31b68d5d94e8c857bae03)
-* [Full codebase audit and security/OCR/PEACE/AI fixes](https://github.com/SatishReddy2804/Budget-Buddy/commit/295234346411e0f1d8fb95c3afe2b978b727299a)
-* [PostgreSQL migration and production deployment configuration](https://github.com/SatishReddy2804/Budget-Buddy/commit/cde36d15e934573623266bc1080bfc0502fbbd5)
-* [Production database and deployment configuration](https://github.com/SatishReddy2804/Budget-Buddy/commit/a2858e92f5f737d305296d01a319ec79915ad05)
+Security-related implementation found in the supplied source includes:
+
+- Spring Security filter-chain configuration.
+- Stateless API session configuration.
+- JWT authentication filter and token provider.
+- BCrypt password encoder configuration.
+- Protected API routes requiring authentication, with selected authentication and documentation routes permitted.
+- CORS origin configuration through an environment variable.
+- Request validation dependency and shared exception handling.
+- Refresh-token storage and rotation workflow.
+- User-scoped service/repository operations; the integration test source includes a cross-user isolation check.
+- Production error responses configured not to expose exception messages, binding details, or stack traces.
+
+These implementation details do not constitute a guarantee that the application is free of security vulnerabilities. Review the deployment configuration and run security testing before handling real financial information.
+
+### Credential safety
+
+**Never commit `.env` files, database passwords, JWT secrets, private API keys, or other credentials to version control.**
+
+- Keep backend secrets in the hosting provider's secret/environment settings.
+- Use a strong, randomly generated production JWT secret.
+- Restrict CORS to trusted frontend origins.
+- Do not put private credentials in `VITE_` variables.
+- Rotate any credential that has been exposed.
 
 ---
 
-## 🔒 Security
+## 🛣 Future Enhancements
 
-* **Authentication & Passwords:** Stateless JWT access tokens (`JJWT 0.12.6`), BCrypt password hashing, and refresh-token rotation with database revocation.
-* **Production Secret Enforcement:** `JwtTokenProvider` fails fast in `prod` if `JWT_SECRET` is empty, short, or matches the development placeholder.
-* **User Data Isolation:** All user-owned resources (transactions, budgets, receipts, roadmaps, tasks, pending tasks, notifications) enforce server-side ownership checks using the authenticated `UserPrincipal`.
-* **File Upload Security:** Receipt uploads validate file size (15 MB max), verify actual file magic bytes (`JPEG`/`PNG`/`WEBP`), reject unsupported PDFs explicitly, use UUID filenames with path-traversal protection, and clean up stored files on deletion.
-* **CORS & Error Handling:** Configurable origin allowlist via `CORS_ALLOWED_ORIGINS` and sanitized error responses in production (`include-stacktrace: never`).
+The following are potential directions for future development, not claims about current functionality:
 
-> **Security Warning:** Never commit `.env` files, database passwords, JWT secrets, or private API credentials to version control.
-
----
-
-## 🚀 Future Enhancements (Planned)
-
-* **Supabase Storage Integration:** Move uploaded receipt images from Render persistent disk (`/var/data/uploads`) to private Supabase Storage buckets with backend-mediated signed URLs.
-* **PDF Receipt Rendering:** Add Apache PDFBox rendering so multi-page PDF receipts can be processed through OCR rather than rejected.
-* **Automated E2E Browser Suite:** Add Playwright end-to-end tests against a live PostgreSQL instance in CI.
+- Reconcile and standardise the checked-in production database configuration with the live database platform.
+- Add broader automated frontend component and end-to-end tests.
+- Publish measured test coverage and build/deployment status.
+- Expand financial trend visualisations and configurable reporting periods.
+- Add richer user-controlled financial goals and progress tracking.
+- Improve receipt extraction accuracy and support for additional receipt layouts.
+- Add further observability, audit events, and operational monitoring.
 
 ---
 
 ## 🤝 Contributing
 
-Contributions are welcome:
+Contributions, bug reports, and improvement suggestions are welcome.
 
 1. Fork the repository.
-2. Create a feature branch (`git checkout -b feature/your-feature`).
-3. Make your changes and run backend (`mvn test`) and frontend (`npm test`) checks.
-4. Submit a pull request describing the change and verification steps.
+2. Create a focused feature branch.
+3. Make your changes with clear commit messages.
+4. Run the relevant frontend and backend tests.
+5. Update documentation when behaviour or configuration changes.
+6. Submit a pull request describing the change and its validation.
 
----
+Please avoid including credentials, personal financial information, or other sensitive data in issues, test fixtures, screenshots, or pull requests.
 
 ## 📄 License
 
-No `LICENSE` file is currently provided in this repository. All rights remain with the repository owner unless a license is added.
+No `LICENSE` file was present in the supplied repository archive. The project therefore does not declare an open-source license in this snapshot. Contact the repository owner before redistributing or reusing the code beyond permissions provided by applicable law.
 
 ---
 
 <div align="center">
 
-**Budget Buddy** — *Your Money. Your Goals. Your Future.*
+## Budget Buddy
 
-[Launch Live App](https://budgetbuddy6.netlify.app) · [View on GitHub](https://github.com/SatishReddy2804/Budget-Buddy)
+### Your Money. Your Goals. Your Future.
+
+Manage today with clarity. Plan tomorrow with purpose.
+
+[**Launch the Live Application**](https://budgetbuddy6.netlify.app) · [**Explore the GitHub Repository**](https://github.com/SatishReddy2804/Budget-Buddy)
+
+Thank you for taking the time to explore Budget Buddy.
 
 </div>
