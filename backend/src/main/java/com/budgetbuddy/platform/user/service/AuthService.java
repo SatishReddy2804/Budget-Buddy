@@ -117,15 +117,21 @@ public class AuthService {
             throw new BadRequestException("Refresh token is expired or revoked. Please log in again.");
         }
 
+        // Rotate refresh token: revoke the used token and issue a fresh one
+        refreshToken.setRevoked(true);
+        refreshTokenRepository.save(refreshToken);
+
         User user = refreshToken.getUser();
         UserPrincipal userPrincipal = UserPrincipal.create(user);
         String newAccessToken = tokenProvider.generateToken(userPrincipal);
+        RefreshToken newRefreshToken = createRefreshToken(user);
 
-        boolean onboardingCompleted = userProfileRepository.findByUser(user).isPresent();
+        boolean onboardingCompleted = userProfileRepository.findByUser(user).isPresent() &&
+                financialProfileRepository.findByUser(user).isPresent();
 
         return AuthResponse.builder()
                 .accessToken(newAccessToken)
-                .refreshToken(refreshToken.getToken())
+                .refreshToken(newRefreshToken.getToken())
                 .userId(user.getId())
                 .email(user.getEmail())
                 .firstName(user.getFirstName())

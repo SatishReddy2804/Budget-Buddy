@@ -82,7 +82,16 @@ export interface Opportunity {
   locationType: string;
   riskLevel: string;
   evidenceSources?: string;
+  evidenceType?: string;
+  evidenceDisclaimer?: string;
   confidenceScore: number;
+  estimatedMinMonthlyProfit?: number;
+  estimatedMaxMonthlyProfit?: number;
+  suitabilityScore?: number;
+  matchedSkills?: string[];
+  missingSkills?: string[];
+  matchExplanation?: string;
+  locationSuitability?: string;
 }
 
 export interface CareerRoadmap {
@@ -159,6 +168,13 @@ export interface WealthSimulationRequest {
   monthlyEssentialExpenses: number;
   targetWealthAmount: number;
   targetDurationYears: number;
+  existingDebts?: number;
+  additionalMonthlyIncome?: number;
+  additionalBusinessRevenue?: number;
+  operatingExpenses?: number;
+  conservativeRatePercent?: number;
+  moderateRatePercent?: number;
+  ambitiousRatePercent?: number;
   expectedAnnualIncomeGrowthRate?: number;
   inflationRate?: number;
 }
@@ -166,13 +182,22 @@ export interface WealthSimulationRequest {
 export interface WealthSimulationResult {
   feasibilityStatus: 'REALISTIC' | 'AMBITIOUS' | 'VERY_AMBITIOUS' | 'NOT_REALISTIC_WITH_CURRENT_INPUTS';
   feasibilityExplanation: string;
+  employmentIncome?: number;
+  businessRevenue?: number;
+  businessExpenses?: number;
+  businessProfit?: number;
   monthlySavingsCapacity: number;
+  monthlyCashFlowDeficit?: number;
   emergencyReserveNeeded: number;
+  emergencyFundGap?: number;
   financialRunwayMonths: number;
+  zeroGrowthScenario?: ScenarioProjection;
   conservativeScenario: ScenarioProjection;
   moderateScenario: ScenarioProjection;
   ambitiousScenario: ScenarioProjection;
   sensitivityAnalysis: SensitivityItem[];
+  formulaDisclosure?: string;
+  assumptionsUsed?: string;
   educationalDisclaimer: string;
 }
 
@@ -205,6 +230,10 @@ export interface SensitivityItem {
 export interface LocationComparison {
   userCity: string;
   willingToRelocate: boolean;
+  baseIncomeUsed?: number;
+  monthlyDebtAllowance?: number;
+  methodologyNote?: string;
+  disclaimer?: string;
   cityComparisons: CityMetric[];
 }
 
@@ -213,13 +242,20 @@ export interface CityMetric {
   state: string;
   tier: string;
   averageMonthlyRent: number;
+  foodCost?: number;
+  transportCost?: number;
+  utilitiesCost?: number;
+  otherLivingCost?: number;
   monthlyLivingCost: number;
   estimatedRelocationCost: number;
   medianEntryTechSalary: number;
   medianSeniorSalary: number;
+  estimatedMonthlyIncome?: number;
   projectedNetMonthlySavings: number;
   keyIndustries: string;
   suitabilityReason: string;
+  dataLabel?: string;
+  sourceNote?: string;
   isRemote: boolean;
 }
 
@@ -261,18 +297,23 @@ export interface ExpenseCategory {
 
 export interface ParsedReceipt {
   receiptId?: number;
-  merchantName: string;
-  receiptDate: string;
-  totalAmount: number;
+  ocrStatus?: 'COMPLETED' | 'FAILED' | string;
+  merchantName?: string;
+  receiptDate?: string;
+  totalAmount?: number;
   subtotal?: number;
   taxAmount?: number;
   tipAmount?: number;
   currency: string;
+  paymentMethod?: string;
   predictedCategory?: string;
   confidence: number;
   rawText?: string;
   lineItems: ReceiptLineItem[];
+  missingFields?: string[];
   warnings: string[];
+  possibleDuplicate?: boolean;
+  duplicateWarning?: string;
 }
 
 export interface ReceiptLineItem {

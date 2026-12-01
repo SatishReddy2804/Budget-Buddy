@@ -58,6 +58,10 @@ export const ReceiptScanner: React.FC = () => {
   };
 
   const processSelectedFile = (selected: File) => {
+    if (selected.type === 'application/pdf' || selected.name.toLowerCase().endsWith('.pdf')) {
+      toast.error('PDF receipt extraction is not supported yet. Please upload a JPEG, PNG, or WEBP image.');
+      return;
+    }
     setFile(selected);
     if (selected.type.startsWith('image/')) {
       const url = URL.createObjectURL(selected);
@@ -81,10 +85,9 @@ export const ReceiptScanner: React.FC = () => {
         const data = res.data.data;
         setParsedData(data);
         setMerchant(data.merchantName || '');
-        setReceiptDate(data.receiptDate || new Date().toISOString().split('T')[0]);
+        setReceiptDate(data.receiptDate || '');
         setTotalAmount(data.totalAmount || 0);
 
-        // Find matching category
         if (data.predictedCategory) {
           const match = categories.find(
             (c) => c.name.toLowerCase() === data.predictedCategory?.toLowerCase()
@@ -92,7 +95,13 @@ export const ReceiptScanner: React.FC = () => {
           if (match) setSelectedCategoryId(match.id);
         }
 
-        toast.success('OCR scan complete! Please review and verify extracted details.');
+        if (data.ocrStatus === 'FAILED') {
+          toast.warning('OCR could not extract text from this image. Please enter the receipt details manually below.');
+        } else if (data.possibleDuplicate) {
+          toast.warning(data.duplicateWarning || 'Possible duplicate receipt detected. Please review before saving.');
+        } else {
+          toast.success('OCR scan complete! Please review and verify extracted details.');
+        }
       }
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Failed to scan receipt');
@@ -155,7 +164,7 @@ export const ReceiptScanner: React.FC = () => {
               type="file"
               ref={fileInputRef}
               onChange={handleFileChange}
-              accept="image/jpeg,image/png,image/webp,application/pdf"
+              accept="image/jpeg,image/png,image/webp"
               className="hidden"
             />
             <UploadCloud className="w-10 h-10 text-brand-600 mx-auto mb-2" />

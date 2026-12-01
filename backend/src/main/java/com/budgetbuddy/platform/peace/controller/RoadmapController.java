@@ -38,4 +38,25 @@ public class RoadmapController {
         CareerRoadmap roadmap = roadmapService.createOrUpdateRoadmap(userPrincipal.getId(), opportunityId, title);
         return ResponseEntity.ok(ApiResponse.success("Roadmap created successfully", roadmap));
     }
+
+    @PostMapping("/milestones/{milestoneId}/toggle")
+    @Operation(summary = "Mark a roadmap milestone as completed or incomplete")
+    public ResponseEntity<ApiResponse<CareerRoadmap>> toggleMilestone(
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @PathVariable Long milestoneId,
+            @RequestBody(required = false) Map<String, Boolean> body) {
+        boolean completed = body == null || Boolean.TRUE.equals(body.getOrDefault("completed", true));
+        CareerRoadmap updated = roadmapService.toggleMilestoneCompletion(userPrincipal.getId(), milestoneId, completed);
+        return ResponseEntity.ok(ApiResponse.success("Milestone updated", updated));
+    }
+
+    @PatchMapping("/{roadmapId}/status")
+    @Operation(summary = "Pause, resume, or complete a roadmap without losing history")
+    public ResponseEntity<ApiResponse<CareerRoadmap>> updateStatus(
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @PathVariable Long roadmapId,
+            @RequestBody Map<String, String> body) {
+        CareerRoadmap updated = roadmapService.updateRoadmapStatus(userPrincipal.getId(), roadmapId, body.get("status"));
+        return ResponseEntity.ok(ApiResponse.success("Roadmap status updated", updated));
+    }
 }

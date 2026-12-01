@@ -5,6 +5,8 @@ import com.budgetbuddy.platform.peace.dto.MissedDayRequest;
 import com.budgetbuddy.platform.peace.model.*;
 import com.budgetbuddy.platform.peace.repository.*;
 import com.budgetbuddy.platform.user.model.User;
+import com.budgetbuddy.platform.user.model.UserProfile;
+import com.budgetbuddy.platform.user.repository.UserProfileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +26,8 @@ public class AdaptiveSchedulingEngine {
     private final TaskRepository taskRepository;
     private final PendingTaskRepository pendingTaskRepository;
     private final ReschedulingHistoryRepository reschedulingHistoryRepository;
+    private final UserProfileRepository userProfileRepository;
+    private final RoadmapMilestoneRepository milestoneRepository;
 
     @Transactional
     public DailyPlan getOrCreateDailyPlan(User user, LocalDate date, CareerRoadmap roadmap) {
@@ -31,13 +35,24 @@ public class AdaptiveSchedulingEngine {
                 .orElseGet(() -> createNewDailyPlan(user, date, roadmap));
     }
 
+    public int resolveUserAvailableMinutes(User user) {
+        return userProfileRepository.findByUser(user)
+                .map(UserProfile::getDailyAvailableHours)
+                .filter(h -> h != null && h.compareTo(BigDecimal.ZERO) > 0)
+                .map(h -> h.multiply(BigDecimal.valueOf(60)).setScale(0, RoundingMode.HALF_UP).intValue())
+                .map(m -> Math.max(30, Math.min(720, m)))
+                .orElse(240);
+    }
+
     @Transactional
     public DailyPlan createNewDailyPlan(User user, LocalDate date, CareerRoadmap roadmap) {
+        int availableMinutes = resolveUserAvailableMinutes(user);
+
         DailyPlan plan = DailyPlan.builder()
                 .user(user)
                 .planDate(date)
-                .totalAvailableMinutes(240)
-                .scheduledMinutes(240)
+                .totalAvailableMinutes(availableMinutes)
+                .scheduledMinutes(availableMinutes)
                 .completedMinutes(0)
                 .completionPercentage(BigDecimal.ZERO)
                 .isUnavailableDay(false)
@@ -46,22 +61,42 @@ public class AdaptiveSchedulingEngine {
 
         plan = dailyPlanRepository.save(plan);
 
-        // Generate 7 structured PEACE tasks
+        UserProfile profile = userProfileRepository.findByUser(user).orElse(null);
         String focusArea = (roadmap != null && roadmap.getOpportunity() != null)
                 ? roadmap.getOpportunity().getTitle()
-                : "Professional Upskilling & Financial Freedom";
+                : "Career & Income Advancement";
+
+        RoadmapMilestone activeMilestone = null;
+        if (roadmap != null) {
+            List<RoadmapMilestone> milestones = milestoneRepository.findByRoadmapOrderByPhaseNumberAsc(roadmap);
+            activeMilestone = milestones.stream().filter(m -> !m.isCompleted()).findFirst().orElse(null);
+        }
+
+        String milestoneContext = activeMilestone != null
+                ? activeMilestone.getTitle() + " (" + activeMilestone.getDescription() + ")"
+                : focusArea;
+
+        String skillTarget = (profile != null && profile.getSkillsToLearn() != null && !profile.getSkillsToLearn().isBlank())
+                ? profile.getSkillsToLearn()
+                : (roadmap != null && roadmap.getOpportunity() != null && roadmap.getOpportunity().getRequiredSkills() != null
+                        ? roadmap.getOpportunity().getRequiredSkills()
+                        : "core domain skills");
+
+        // Allocate the user's actual availableMinutes across the 7 structured PEACE tasks
+        int[] weights = {8, 25, 31, 17, 6, 8, 5}; // sums to 100
+        int[] mins = allocateMinutes(availableMinutes, weights);
 
         List<Task> defaultTasks = List.of(
                 Task.builder()
                         .dailyPlan(plan)
                         .user(user)
-                        .title("Morning Clarity & Financial Intention")
+                        .title("Morning Clarity: " + focusArea)
                         .category("MORNING_FOCUS")
-                        .description("Review today's high-leverage milestones, review progress, and prepare your workspace.")
-                        .instructions("1. Spend 5 mins in quiet focus. 2. Write down your top 2 priorities for " + focusArea + ". 3. Eliminate distractions.")
-                        .expectedResult("Clear roadmap for today's highest priority output.")
+                        .description("Align today's " + availableMinutes + "-minute schedule around your active objective.")
+                        .instructions("Review current milestone: " + milestoneContext + ". Confirm top 2 deliverables.")
+                        .expectedResult("Written focus priorities for today.")
                         .priority("HIGH")
-                        .estimatedMinutes(20)
+                        .estimatedMinutes(mins[0])
                         .actualMinutes(0)
                         .status("NOT_STARTED")
                         .dueDate(date)
@@ -70,13 +105,14 @@ public class AdaptiveSchedulingEngine {
                 Task.builder()
                         .dailyPlan(plan)
                         .user(user)
-                        .title("Dedicated Skill Acquisition Module")
+                        .milestone(activeMilestone)
+                        .title("Skill Building: " + skillTarget)
                         .category("SKILL_LEARNING")
-                        .description("Learn and practice core technical or domain skills relevant to " + focusArea + ".")
-                        .instructions("Complete 1 practical tutorial chapter or code 1 functional prototype module.")
-                        .expectedResult("Tangible proof of skill: notes, code commit, or practical sample.")
+                        .description("Deliberate study and hands-on practice targeting: " + skillTarget + ".")
+                        .instructions("Complete 1 focused module or hands-on exercise advancing " + milestoneContext + ".")
+                        .expectedResult("Notes, code commit, or completed practice artifact.")
                         .priority("HIGH")
-                        .estimatedMinutes(60)
+                        .estimatedMinutes(mins[1])
                         .actualMinutes(0)
                         .status("NOT_STARTED")
                         .dueDate(date)
@@ -85,13 +121,14 @@ public class AdaptiveSchedulingEngine {
                 Task.builder()
                         .dailyPlan(plan)
                         .user(user)
-                        .title("Income Generation & Practical Execution")
+                        .milestone(activeMilestone)
+                        .title("Income Execution: " + (activeMilestone != null ? activeMilestone.getTitle() : focusArea))
                         .category("INCOME_TASK")
-                        .description("Work directly on monetizable deliverables, client tasks, or portfolio artifacts.")
-                        .instructions("Focus uninterruptedly on building a live asset, demo project, or service offer.")
-                        .expectedResult("Completed deliverable or verified progress towards client work.")
+                        .description("Build portfolio proof, client deliverable, or monetizable service asset.")
+                        .instructions("Produce tangible work toward: " + milestoneContext + ".")
+                        .expectedResult("Completed deliverable or verifiable progress toward revenue.")
                         .priority("HIGH")
-                        .estimatedMinutes(75)
+                        .estimatedMinutes(mins[2])
                         .actualMinutes(0)
                         .status("NOT_STARTED")
                         .dueDate(date)
@@ -100,13 +137,13 @@ public class AdaptiveSchedulingEngine {
                 Task.builder()
                         .dailyPlan(plan)
                         .user(user)
-                        .title("Client Outreach & Application Pipeline")
+                        .title("Outreach & Applications Pipeline")
                         .category("CLIENT_OUTREACH")
-                        .description("Submit targeted applications, pitch prospective clients, or engage in developer communities.")
-                        .instructions("Send 2 personalized proposals or network with 3 relevant professionals.")
-                        .expectedResult("Applications dispatched or ongoing conversations in the pipeline.")
+                        .description("Send targeted job applications, client proposals, or networking follow-ups.")
+                        .instructions("Submit 2 tailored applications or reach out to 2 prospective clients for " + focusArea + ".")
+                        .expectedResult("Recorded outreach or submitted applications.")
                         .priority("MEDIUM")
-                        .estimatedMinutes(40)
+                        .estimatedMinutes(mins[3])
                         .actualMinutes(0)
                         .status("NOT_STARTED")
                         .dueDate(date)
@@ -115,13 +152,13 @@ public class AdaptiveSchedulingEngine {
                 Task.builder()
                         .dailyPlan(plan)
                         .user(user)
-                        .title("Daily Savings & Expense Tracking Action")
+                        .title("Daily Expense & Savings Discipline")
                         .category("SAVINGS_ACTION")
-                        .description("Log receipts from today, check daily category budget, and avoid discretionary leaks.")
-                        .instructions("Scan today's receipts into Smart Receipt Parser and check remaining monthly envelope.")
-                        .expectedResult("Zero unlogged transactions and verified daily expense balance.")
+                        .description("Log today's expenses/receipts and review remaining category budget.")
+                        .instructions("Record receipts in Budget Buddy Expense Manager and verify today's spending.")
+                        .expectedResult("Up-to-date transaction ledger.")
                         .priority("MEDIUM")
-                        .estimatedMinutes(15)
+                        .estimatedMinutes(mins[4])
                         .actualMinutes(0)
                         .status("NOT_STARTED")
                         .dueDate(date)
@@ -130,13 +167,13 @@ public class AdaptiveSchedulingEngine {
                 Task.builder()
                         .dailyPlan(plan)
                         .user(user)
-                        .title("Physical Health, Posture & Mental Recharge")
+                        .title("Physical Health & Cognitive Recharge")
                         .category("HEALTH_ACTION")
-                        .description("Take a 20-minute brisk walk, hydrate, and stretch to maintain sustained cognitive energy.")
-                        .instructions("Step away from screens, do light mobility exercises, and drink water.")
-                        .expectedResult("Refreshed physical energy and reduced screen fatigue.")
+                        .description("Step away from screens for movement, hydration, and posture reset.")
+                        .instructions("Take a short walk, stretch, and hydrate.")
+                        .expectedResult("Sustained energy without burnout.")
                         .priority("MEDIUM")
-                        .estimatedMinutes(20)
+                        .estimatedMinutes(mins[5])
                         .actualMinutes(0)
                         .status("NOT_STARTED")
                         .dueDate(date)
@@ -145,13 +182,13 @@ public class AdaptiveSchedulingEngine {
                 Task.builder()
                         .dailyPlan(plan)
                         .user(user)
-                        .title("Evening Debrief & Tomorrow's Preparation")
+                        .title("Evening Review & Next-Day Prep")
                         .category("REVIEW_TASK")
-                        .description("Audit completed tasks, celebrate wins, and note any blockers to carry forward safely.")
-                        .instructions("Check off completed tasks in Budget Buddy. Identify tomorrow's morning focus.")
-                        .expectedResult("Closed daily loop with documented peace of mind.")
+                        .description("Review completed tasks, log actual time spent, and mark blockers.")
+                        .instructions("Check off completed items in Budget Buddy and note tomorrow's priority.")
+                        .expectedResult("Clean daily closure and updated progress.")
                         .priority("LOW")
-                        .estimatedMinutes(10)
+                        .estimatedMinutes(mins[6])
                         .actualMinutes(0)
                         .status("NOT_STARTED")
                         .dueDate(date)
@@ -160,7 +197,29 @@ public class AdaptiveSchedulingEngine {
 
         taskRepository.saveAll(defaultTasks);
         plan.setTasks(new ArrayList<>(defaultTasks));
-        return plan;
+        return recalculateDailyPlan(plan);
+    }
+
+    private int[] allocateMinutes(int totalMinutes, int[] weights) {
+        int[] result = new int[weights.length];
+        int allocated = 0;
+        for (int i = 0; i < weights.length - 1; i++) {
+            int m = Math.max(5, (int) Math.round(totalMinutes * (weights[i] / 100.0)));
+            result[i] = m;
+            allocated += m;
+        }
+        int remaining = totalMinutes - allocated;
+        if (remaining >= 5) {
+            result[weights.length - 1] = remaining;
+        } else {
+            // Adjust largest slot (index 2) so total matches availableMinutes exactly
+            result[weights.length - 1] = 5;
+            int excess = (allocated + 5) - totalMinutes;
+            if (result[2] - excess >= 5) {
+                result[2] -= excess;
+            }
+        }
+        return result;
     }
 
     @Transactional
@@ -181,7 +240,6 @@ public class AdaptiveSchedulingEngine {
         }
         taskRepository.save(task);
 
-        // If this task was pending, mark it resolved
         pendingTaskRepository.findByOriginalTaskIdAndIsResolvedFalse(task.getId())
                 .ifPresent(p -> {
                     p.setResolved(true);
@@ -204,39 +262,68 @@ public class AdaptiveSchedulingEngine {
         plan.setUnavailableReason(request.getReasonCategory());
         plan.setStatus(isEmergency ? "POSTPONED" : "MISSED");
 
-        List<Task> incompleteTasks = plan.getTasks().stream()
+        List<Task> allTasks = taskRepository.findByDailyPlanOrderByCreatedAtAsc(plan);
+        List<Task> incompleteTasks = allTasks.stream()
                 .filter(t -> !"COMPLETED".equalsIgnoreCase(t.getStatus()))
                 .toList();
 
+        int dailyCapacity = resolveUserAvailableMinutes(user);
         int carriedCount = 0;
+
         for (Task t : incompleteTasks) {
+            // Prevent duplicate pending tasks for the same original task
+            if (pendingTaskRepository.findByOriginalTaskIdAndIsResolvedFalse(t.getId()).isPresent()) {
+                continue;
+            }
+
             t.setStatus(isEmergency ? "RESCHEDULED" : "PENDING");
             t.setCarryForwardCount(t.getCarryForwardCount() + 1);
             taskRepository.save(t);
 
-            // Add to pending tasks
+            LocalDate targetDate = findNextAvailableDate(user, date, t.getEstimatedMinutes(), dailyCapacity);
+
             PendingTask pending = PendingTask.builder()
                     .user(user)
                     .originalTask(t)
                     .originalDate(date)
-                    .carriedToDate(date.plusDays(1))
-                    .reason(request.getReasonCategory() + (request.getExplanation() != null ? ": " + request.getExplanation() : ""))
+                    .carriedToDate(targetDate)
+                    .reason(request.getReasonCategory() + (request.getExplanation() != null && !request.getExplanation().isBlank()
+                            ? ": " + request.getExplanation() : ""))
                     .isResolved(false)
                     .build();
             pendingTaskRepository.save(pending);
             carriedCount++;
         }
 
-        ReschedulingHistory history = ReschedulingHistory.builder()
-                .user(user)
-                .reasonCategory(request.getReasonCategory())
-                .explanation(request.getExplanation())
-                .rescheduledTaskCount(carriedCount)
-                .timestamp(Instant.now())
-                .build();
-        reschedulingHistoryRepository.save(history);
+        if (carriedCount > 0) {
+            ReschedulingHistory history = ReschedulingHistory.builder()
+                    .user(user)
+                    .reasonCategory(request.getReasonCategory())
+                    .explanation(request.getExplanation())
+                    .rescheduledTaskCount(carriedCount)
+                    .timestamp(Instant.now())
+                    .build();
+            reschedulingHistoryRepository.save(history);
+        }
 
         return dailyPlanRepository.save(plan);
+    }
+
+    /**
+     * Find the earliest future day (up to 7 days out) with remaining capacity for the rescheduled task.
+     */
+    private LocalDate findNextAvailableDate(User user, LocalDate fromDate, int taskMinutes, int dailyCapacity) {
+        for (int offset = 1; offset <= 7; offset++) {
+            LocalDate candidate = fromDate.plusDays(offset);
+            int alreadyPendingMinutes = pendingTaskRepository.findByUserAndIsResolvedFalseOrderByOriginalDateAsc(user).stream()
+                    .filter(p -> candidate.equals(p.getCarriedToDate()))
+                    .mapToInt(p -> p.getOriginalTask() != null ? p.getOriginalTask().getEstimatedMinutes() : 30)
+                    .sum();
+            if (alreadyPendingMinutes + taskMinutes <= dailyCapacity) {
+                return candidate;
+            }
+        }
+        return fromDate.plusDays(1);
     }
 
     @Transactional
@@ -259,7 +346,7 @@ public class AdaptiveSchedulingEngine {
         if (percentage.compareTo(new BigDecimal("100.00")) >= 0) {
             plan.setStatus("COMPLETED");
         } else if (plan.isUnavailableDay()) {
-            // Keep postponed/missed
+            // Keep postponed/missed status
         } else {
             plan.setStatus("IN_PROGRESS");
         }

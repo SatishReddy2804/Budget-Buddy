@@ -60,9 +60,7 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void seedOpportunitiesIfEmpty() {
-        if (opportunityRepository.count() == 0) {
-            log.info("Seeding default PEACE career opportunities into database...");
-            List<Opportunity> list = List.of(
+        List<Opportunity> candidates = List.of(
                     createOpp("AI_SERVICES", "AI Workflow & Automation Specialist",
                             "Build custom automated workflows using Zapier, Make, and LLM APIs for small businesses to automate CRM, lead triage, and email operations.",
                             "High market demand from non-technical businesses needing prompt operations without hiring full-time developers.",
@@ -84,7 +82,7 @@ public class DataInitializer implements CommandLineRunner {
                             20000.0, 75000.0, 1200.0, "HIGH", "REMOTE", "LOW",
                             "Digital Agency Benchmark Reports 2024-2025", 0.88),
 
-                    createOpp("REMOTE_EMPLOYMENT", "Technical Support & Cloud Operations Associate",
+                    createOpp("REMOTE_EMPLOYMENT", "Junior Cloud & Software Support Engineer",
                             "Provide Tier-1/Tier-2 cloud infrastructure support, ticketing resolution, and basic Linux server monitoring for distributed tech companies.",
                             "Clear pathway to enterprise cloud engineering with steady predictable monthly compensation.",
                             0.0, "Linux CLI, Basic AWS/GCP, Networking fundamentals, Customer empathy", 10, 14, 6.0,
@@ -117,10 +115,55 @@ public class DataInitializer implements CommandLineRunner {
                             "Startup founders need pitch-ready UI prototypes before building MVP software.",
                             2500.0, "Figma, Design Systems, Mobile UI Guidelines, Prototyping", 8, 10, 3.5,
                             25000.0, 85000.0, 1000.0, "HIGH", "REMOTE", "LOW",
-                            "Figma Community data, design agency contractor rates", 0.87)
-            );
-            opportunityRepository.saveAll(list);
-            log.info("Successfully seeded {} opportunities.", list.size());
+                            "Figma Community data, design agency contractor rates", 0.87),
+
+                    createOpp("DIGITAL_PRODUCTS", "Productivity Templates & Micro-Toolkits",
+                            "Create and sell Notion workspaces, Excel financial trackers, and developer boilerplate templates on digital marketplaces.",
+                            "Low upfront cost with scalable digital distribution and zero inventory overhead.",
+                            500.0, "Notion, Excel/Google Sheets, Product Design, Gumroad/Marketing", 4, 6, 2.0,
+                            8000.0, 40000.0, 500.0, "HIGH", "REMOTE", "LOW",
+                            "Creator economy benchmark estimates 2024-2025", 0.82),
+
+                    createOpp("SMALL_BUSINESS", "Neighborhood E-Commerce & Micro-Fulfillment",
+                            "Launch a lean regional specialty store or WhatsApp-first local delivery service for curated daily essentials or homemade foods.",
+                            "Low-capital local commerce leveraging existing neighborhood trust and WhatsApp Business catalogs.",
+                            15000.0, "Inventory Management, WhatsApp Business, Local Logistics, Basic Bookkeeping", 4, 6, 4.5,
+                            20000.0, 70000.0, 8000.0, "MEDIUM", "ONSITE", "MEDIUM",
+                            "MSME micro-retail unit economics estimates", 0.84),
+
+                    createOpp("CONSULTING", "Career Portfolio & Resume Advisory",
+                            "Help students and mid-career professionals optimize LinkedIn profiles, GitHub portfolios, and ATS-friendly resumes.",
+                            "Strong demand among fresh graduates and job switchers seeking structured career positioning.",
+                            0.0, "Technical Recruiting Insight, ATS Formatting, LinkedIn Optimization, Communication", 3, 4, 2.0,
+                            12000.0, 45000.0, 300.0, "MEDIUM", "REMOTE", "LOW",
+                            "Career coaching market estimates", 0.85),
+
+                    createOpp("REMOTE_SUPPORT", "Remote Customer Success & SaaS Onboarding",
+                            "Guide SaaS customers through onboarding, troubleshoot product workflows, and manage helpdesk queues remotely.",
+                            "Entry-accessible remote role requiring strong communication and structured problem-solving.",
+                            0.0, "CRM/Helpdesk Tools, Written Communication, SaaS Workflows, Troubleshooting", 4, 8, 5.0,
+                            22000.0, 52000.0, 400.0, "MEDIUM", "REMOTE", "LOW",
+                            "Remote SaaS support compensation surveys", 0.89),
+
+                    createOpp("OTHER_INCOME", "QA Testing, Localization & Data Annotation",
+                            "Perform structured manual QA testing, regional language localization, and AI dataset evaluation for global platforms.",
+                            "Accessible flexible hours requiring attention to detail and regional language fluency.",
+                            0.0, "Attention to Detail, Bug Reporting, Bilingual Fluency, Basic Web Literacy", 2, 3, 2.0,
+                            10000.0, 32000.0, 200.0, "HIGH", "REMOTE", "LOW",
+                            "Crowdtesting and localization platform rate estimates", 0.83)
+        );
+
+        int added = 0;
+        for (Opportunity candidate : candidates) {
+            boolean exists = opportunityRepository.findAll().stream()
+                    .anyMatch(o -> o.getTitle().equalsIgnoreCase(candidate.getTitle()));
+            if (!exists) {
+                opportunityRepository.save(candidate);
+                added++;
+            }
+        }
+        if (added > 0) {
+            log.info("Seeded {} PEACE career opportunities into database.", added);
         }
     }
 

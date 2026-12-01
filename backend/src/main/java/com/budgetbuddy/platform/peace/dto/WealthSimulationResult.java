@@ -16,16 +16,25 @@ public class WealthSimulationResult {
 
     private String feasibilityStatus; // REALISTIC, AMBITIOUS, VERY_AMBITIOUS, NOT_REALISTIC_WITH_CURRENT_INPUTS
     private String feasibilityExplanation;
+    private BigDecimal employmentIncome;
+    private BigDecimal businessRevenue;
+    private BigDecimal businessExpenses;
+    private BigDecimal businessProfit;
     private BigDecimal monthlySavingsCapacity;
+    private BigDecimal monthlyCashFlowDeficit;
     private BigDecimal emergencyReserveNeeded;
+    private BigDecimal emergencyFundGap;
     private BigDecimal financialRunwayMonths;
 
     // Scenarios
-    private ScenarioProjection conservativeScenario; // 5% return
-    private ScenarioProjection moderateScenario;     // 8% return
-    private ScenarioProjection ambitiousScenario;    // 11% return
+    private ScenarioProjection zeroGrowthScenario;   // 0% return
+    private ScenarioProjection conservativeScenario; // configurable (default 5%)
+    private ScenarioProjection moderateScenario;     // configurable (default 8%)
+    private ScenarioProjection ambitiousScenario;    // configurable (default 11%)
 
     private List<SensitivityItem> sensitivityAnalysis;
+    private String formulaDisclosure;
+    private String assumptionsUsed;
     private String educationalDisclaimer;
 
     @Data

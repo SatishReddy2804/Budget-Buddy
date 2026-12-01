@@ -44,6 +44,7 @@ public class PeaceController {
                     .startingCapital(finProfile.getCurrentSavings())
                     .currentMonthlyIncome(finProfile.getCurrentMonthlyIncome())
                     .monthlyEssentialExpenses(finProfile.getMonthlyEssentialExpenses())
+                    .existingDebts(finProfile.getExistingDebts() != null ? finProfile.getExistingDebts() : BigDecimal.ZERO)
                     .targetWealthAmount(finProfile.getTargetWealthAmount())
                     .targetDurationYears(finProfile.getTargetDurationYears())
                     .build();
@@ -72,18 +73,23 @@ public class PeaceController {
             @AuthenticationPrincipal UserPrincipal userPrincipal,
             @RequestParam(required = false) String city,
             @RequestParam(required = false, defaultValue = "false") boolean willingToRelocate,
-            @RequestParam(required = false) BigDecimal expectedIncome) {
+            @RequestParam(required = false) BigDecimal expectedIncome,
+            @RequestParam(required = false) BigDecimal livingAdjustment) {
 
+        UserProfileDto profile = null;
+        FinancialProfileDto finProfile = null;
         String userCity = city;
-        if (userCity == null && userPrincipal != null) {
-            UserProfileDto p = userService.getUserProfile(userPrincipal.getId());
-            if (p != null) {
-                userCity = p.getCurrentCity();
-                willingToRelocate = p.isWillingToRelocate();
+        if (userPrincipal != null) {
+            profile = userService.getUserProfile(userPrincipal.getId());
+            finProfile = userService.getFinancialProfile(userPrincipal.getId());
+            if (profile != null) {
+                if (userCity == null) userCity = profile.getCurrentCity();
+                willingToRelocate = profile.isWillingToRelocate();
             }
         }
 
-        LocationComparisonDto result = locationIntelligenceEngine.compareLocations(userCity, willingToRelocate, expectedIncome);
+        LocationComparisonDto result = locationIntelligenceEngine.compareLocations(
+                userCity, willingToRelocate, expectedIncome, profile, finProfile, livingAdjustment);
         return ResponseEntity.ok(ApiResponse.success(result));
     }
 }

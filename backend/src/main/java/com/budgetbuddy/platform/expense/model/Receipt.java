@@ -72,6 +72,12 @@ public class Receipt {
     @Builder.Default
     private String currency = "INR";
 
+    @Column(length = 64)
+    private String fileHash;
+
+    @Column(length = 50)
+    private String paymentMethod;
+
     @Column(nullable = false)
     @Builder.Default
     private String status = "UPLOADED"; // UPLOADED, REVIEWED, COMMITTED

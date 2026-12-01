@@ -26,6 +26,18 @@ export const CareerRoadmapView: React.FC = () => {
     }
   };
 
+  const handleToggleMilestone = async (m: RoadmapMilestone) => {
+    try {
+      const res = await api.peace.toggleMilestone(m.id, !m.isCompleted);
+      if (res.data?.success && res.data.data) {
+        setRoadmap(res.data.data);
+        toast.success(!m.isCompleted ? `Completed: ${m.title}` : `Reopened: ${m.title}`);
+      }
+    } catch {
+      toast.error('Failed to update milestone');
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -93,13 +105,18 @@ export const CareerRoadmapView: React.FC = () => {
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-start space-x-3.5">
-                      <div className="mt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleMilestone(m)}
+                        title={m.isCompleted ? 'Mark incomplete' : 'Mark completed'}
+                        className="mt-0.5 hover:scale-110 transition-transform"
+                      >
                         {m.isCompleted ? (
                           <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                         ) : (
                           <Circle className={`w-5 h-5 ${isCurrent ? 'text-blue-600' : 'text-slate-300'}`} />
                         )}
-                      </div>
+                      </button>
 
                       <div>
                         <div className="flex items-center space-x-2">

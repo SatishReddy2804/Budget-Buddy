@@ -47,6 +47,7 @@ EXPOSE 10000
 
 # Container healthcheck using Spring Actuator
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-  CMD curl -f http://localhost:${PORT}/actuator/health || exit 1
+  CMD sh -c "curl -f http://localhost:${PORT:-10000}/actuator/health || exit 1"
 
-ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/./urandom", "-Dserver.port=${PORT}", "-jar", "app.jar"]
+# Spring Boot reads PORT directly via server.port=${PORT:10000} in application-prod.yml
+ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]

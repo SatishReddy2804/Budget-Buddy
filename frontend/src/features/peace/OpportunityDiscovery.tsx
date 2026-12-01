@@ -95,15 +95,20 @@ export const OpportunityDiscovery: React.FC = () => {
               onChange={(e) => setCategory(e.target.value)}
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white"
             >
-              <option value="">All Categories (12 Streams)</option>
-              <option value="AI_SERVICES">AI Services & Workflows</option>
-              <option value="SOFTWARE_SERVICES">Software & Web Services</option>
-              <option value="DIGITAL_MARKETING">Performance Marketing & SEO</option>
-              <option value="REMOTE_EMPLOYMENT">Remote Cloud & Tech Support</option>
-              <option value="FREELANCING">Freelance Tech Writing</option>
-              <option value="LOCAL_SERVICES">Local GST & Accounting</option>
-              <option value="CONSULTING_TUTORING">Online STEM & Coding Tutoring</option>
-              <option value="SKILL_MONETIZATION">Mobile UI/UX Design</option>
+              <option value="">All Categories (13 Streams)</option>
+              <option value="REMOTE_EMPLOYMENT">Employment Opportunities</option>
+              <option value="FREELANCING">Freelancing</option>
+              <option value="AI_SERVICES">AI Services & Automation</option>
+              <option value="SOFTWARE_SERVICES">Software Development Services</option>
+              <option value="DIGITAL_PRODUCTS">Digital Products</option>
+              <option value="SMALL_BUSINESS">Small Businesses</option>
+              <option value="LOCAL_SERVICES">Local Services</option>
+              <option value="CONSULTING">Consulting</option>
+              <option value="CONSULTING_TUTORING">Tutoring & Education</option>
+              <option value="SKILL_MONETIZATION">Skill Monetization</option>
+              <option value="REMOTE_SUPPORT">Remote Technical Support</option>
+              <option value="DIGITAL_MARKETING">Digital Marketing & SEO</option>
+              <option value="OTHER_INCOME">Other Income Activities</option>
             </select>
           </div>
 
@@ -182,9 +187,16 @@ export const OpportunityDiscovery: React.FC = () => {
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300">
-                    {opp.category.replace(/_/g, ' ')}
-                  </span>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300">
+                      {opp.category.replace(/_/g, ' ')}
+                    </span>
+                    {opp.suitabilityScore !== undefined && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">
+                        {opp.suitabilityScore}% Match
+                      </span>
+                    )}
+                  </div>
                   <span className="text-[11px] font-bold text-slate-500 flex items-center">
                     <MapPin className="w-3 h-3 mr-1 text-slate-400" />
                     {opp.locationType}
@@ -198,12 +210,24 @@ export const OpportunityDiscovery: React.FC = () => {
                   {opp.description}
                 </p>
 
+                {opp.matchExplanation && (
+                  <p className="text-[11px] text-blue-700 dark:text-blue-300 bg-blue-50/60 dark:bg-blue-950/30 rounded-lg px-2.5 py-1.5 mt-2">
+                    {opp.matchExplanation}
+                  </p>
+                )}
+
                 {/* Key Metrics Grid */}
                 <div className="grid grid-cols-2 gap-2 mt-4 text-xs bg-slate-50 dark:bg-slate-800/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
                   <div>
-                    <span className="text-[10px] text-slate-400">Potential Revenue</span>
-                    <p className="font-bold text-emerald-600">
+                    <span className="text-[10px] text-slate-400">Est. Revenue Range</span>
+                    <p className="font-bold text-slate-800 dark:text-slate-200">
                       ₹{opp.minMonthlyRevenue.toLocaleString('en-IN')} - ₹{opp.maxMonthlyRevenue.toLocaleString('en-IN')}/mo
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400">Est. Net Profit (after op. ex)</span>
+                    <p className="font-bold text-emerald-600">
+                      ₹{(opp.estimatedMinMonthlyProfit ?? Math.max(0, opp.minMonthlyRevenue - opp.operatingExpenses)).toLocaleString('en-IN')} - ₹{(opp.estimatedMaxMonthlyProfit ?? Math.max(0, opp.maxMonthlyRevenue - opp.operatingExpenses)).toLocaleString('en-IN')}/mo
                     </p>
                   </div>
                   <div>
@@ -213,15 +237,9 @@ export const OpportunityDiscovery: React.FC = () => {
                     </p>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400">Time to First Revenue</span>
+                    <span className="text-[10px] text-slate-400">Time to Revenue / Daily</span>
                     <p className="font-semibold text-slate-700 dark:text-slate-300">
-                      {opp.timeToFirstRevenueWeeks} Weeks
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-slate-400">Daily Commitment</span>
-                    <p className="font-semibold text-slate-700 dark:text-slate-300">
-                      {opp.dailyHoursRequired} hrs/day
+                      {opp.timeToFirstRevenueWeeks} wks • {opp.dailyHoursRequired} hrs/day
                     </p>
                   </div>
                 </div>
@@ -231,6 +249,19 @@ export const OpportunityDiscovery: React.FC = () => {
                     <span className="font-semibold text-slate-700 dark:text-slate-300">Skills Needed: </span>
                     {opp.requiredSkills}
                   </div>
+                )}
+
+                {opp.missingSkills && opp.missingSkills.length > 0 && (
+                  <div className="mt-1.5 text-[11px] text-amber-700 dark:text-amber-400">
+                    <span className="font-semibold">Skill Gaps to Learn: </span>
+                    {opp.missingSkills.join(', ')}
+                  </div>
+                )}
+
+                {opp.evidenceDisclaimer && (
+                  <p className="mt-2 text-[10px] text-slate-400 italic">
+                    {opp.evidenceDisclaimer}
+                  </p>
                 )}
               </div>
 

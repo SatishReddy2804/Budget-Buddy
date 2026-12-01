@@ -2,6 +2,7 @@ package com.budgetbuddy.platform.user.service;
 
 import com.budgetbuddy.platform.common.exception.BadRequestException;
 import com.budgetbuddy.platform.common.exception.ResourceNotFoundException;
+import com.budgetbuddy.platform.expense.service.ReceiptService;
 import com.budgetbuddy.platform.user.dto.*;
 import com.budgetbuddy.platform.user.model.FinancialProfile;
 import com.budgetbuddy.platform.user.model.User;
@@ -24,12 +25,14 @@ public class UserService {
     private final UserProfileRepository userProfileRepository;
     private final FinancialProfileRepository financialProfileRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ReceiptService receiptService;
 
     @Transactional(readOnly = true)
     public UserDto getUserDto(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
-        boolean onboardingCompleted = userProfileRepository.findByUser(user).isPresent();
+        boolean onboardingCompleted = userProfileRepository.findByUser(user).isPresent()
+                && financialProfileRepository.findByUser(user).isPresent();
 
         return UserDto.builder()
                 .id(user.getId())
@@ -157,6 +160,7 @@ public class UserService {
     public void deleteAccount(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+        receiptService.deleteAllUserReceiptFiles(user);
         userRepository.delete(user);
     }
 

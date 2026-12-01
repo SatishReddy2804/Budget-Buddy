@@ -151,9 +151,22 @@ export const TransactionsView: React.FC = () => {
     setFormRecurring(false);
   };
 
-  const handleExportCsv = () => {
-    const url = api.expenses.exportTransactionsCsvUrl(startDate, endDate);
-    window.open(url, '_blank');
+  const handleExportCsv = async () => {
+    try {
+      const res = await api.expenses.downloadTransactionsCsv(startDate || undefined, endDate || undefined);
+      const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `budget-buddy-transactions-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      toast.success('Transactions exported to CSV');
+    } catch (err) {
+      toast.error('Failed to export transactions CSV');
+    }
   };
 
   return (

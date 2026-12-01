@@ -13,84 +13,140 @@ import java.util.List;
 public class WealthSimulationEngine {
 
     public static final String DISCLAIMER = "Educational insights and mathematical simulations only. " +
-            "Not financial, investment, tax, legal, or medical advice. No guaranteed returns, employment, or income are promised or implied.";
+            "Not financial, investment, tax, legal, or medical advice. Illustrative return rates are not guaranteed.";
+
+    public static final String FORMULA_DISCLOSURE =
+            "Monthly compounding future value: FV = P*(1+i)^n + PMT * [((1+i)^n - 1) / i], where i = annualRate/12 and n = years*12. " +
+            "For 0% growth: FV = P + PMT * n. Business profit = Business Revenue - Operating Expenses.";
 
     public WealthSimulationResult simulate(WealthSimulationRequest request) {
-        BigDecimal startingCapital = request.getStartingCapital().max(BigDecimal.ZERO);
-        BigDecimal currentIncome = request.getCurrentMonthlyIncome().max(BigDecimal.ZERO);
-        BigDecimal expenses = request.getMonthlyEssentialExpenses().max(BigDecimal.ZERO);
+        BigDecimal startingCapital = nonNegative(request.getStartingCapital());
+        BigDecimal employmentIncome = nonNegative(request.getCurrentMonthlyIncome());
+        BigDecimal additionalIncome = nonNegative(request.getAdditionalMonthlyIncome());
+        BigDecimal bizRevenue = nonNegative(request.getAdditionalBusinessRevenue());
+        BigDecimal bizExpenses = nonNegative(request.getOperatingExpenses());
+        BigDecimal bizProfit = bizRevenue.subtract(bizExpenses);
+        BigDecimal personalExpenses = nonNegative(request.getMonthlyEssentialExpenses());
+        BigDecimal existingDebts = nonNegative(request.getExistingDebts());
         BigDecimal targetWealth = request.getTargetWealthAmount().max(new BigDecimal("1000.00"));
         int years = Math.max(1, Math.min(30, request.getTargetDurationYears()));
 
-        BigDecimal monthlySavingsCapacity = currentIncome.subtract(expenses).max(BigDecimal.ZERO);
+        BigDecimal totalPersonalInflow = employmentIncome.add(additionalIncome).add(bizProfit);
+        BigDecimal netCashFlow = totalPersonalInflow.subtract(personalExpenses);
+        BigDecimal monthlySavingsCapacity = netCashFlow.max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal monthlyDeficit = netCashFlow.compareTo(BigDecimal.ZERO) < 0
+                ? netCashFlow.abs().setScale(2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
 
-        BigDecimal runway = expenses.compareTo(BigDecimal.ZERO) > 0
-                ? startingCapital.divide(expenses, 1, RoundingMode.HALF_UP)
+        BigDecimal runway = personalExpenses.compareTo(BigDecimal.ZERO) > 0
+                ? startingCapital.divide(personalExpenses, 1, RoundingMode.HALF_UP)
                 : new BigDecimal("99.9");
 
-        BigDecimal emergencyReserve = expenses.multiply(new BigDecimal("6")).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal emergencyReserve = personalExpenses.multiply(new BigDecimal("6")).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal emergencyGap = emergencyReserve.subtract(startingCapital).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
 
-        // Generate 3 scenarios
+        BigDecimal consRate = clampRate(request.getConservativeRatePercent(), new BigDecimal("5.0"));
+        BigDecimal modRate = clampRate(request.getModerateRatePercent(), new BigDecimal("8.0"));
+        BigDecimal ambRate = clampRate(request.getAmbitiousRatePercent(), new BigDecimal("11.0"));
+
+        WealthSimulationResult.ScenarioProjection zeroGrowth =
+                calculateScenario("Zero Growth (0%)", BigDecimal.ZERO, startingCapital, monthlySavingsCapacity, targetWealth, years);
         WealthSimulationResult.ScenarioProjection conservative =
-                calculateScenario("Conservative", new BigDecimal("0.05"), startingCapital, monthlySavingsCapacity, targetWealth, years);
+                calculateScenario("Conservative", consRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP),
+                        startingCapital, monthlySavingsCapacity, targetWealth, years);
         WealthSimulationResult.ScenarioProjection moderate =
-                calculateScenario("Moderate", new BigDecimal("0.08"), startingCapital, monthlySavingsCapacity, targetWealth, years);
+                calculateScenario("Moderate", modRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP),
+                        startingCapital, monthlySavingsCapacity, targetWealth, years);
         WealthSimulationResult.ScenarioProjection ambitious =
-                calculateScenario("Ambitious", new BigDecimal("0.11"), startingCapital, monthlySavingsCapacity, targetWealth, years);
+                calculateScenario("Ambitious", ambRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP),
+                        startingCapital, monthlySavingsCapacity, targetWealth, years);
 
-        // Determine Feasibility based on Moderate Scenario
+        // Effective target considering existing debts if any
+        BigDecimal reqMonthly = moderate.getRequiredMonthlyContribution();
+        BigDecimal shortfall = moderate.getMonthlyShortfall();
+        if (monthlyDeficit.compareTo(BigDecimal.ZERO) > 0) {
+            shortfall = reqMonthly.add(monthlyDeficit).setScale(2, RoundingMode.HALF_UP);
+        }
+
         String feasibilityStatus;
         String feasibilityExplanation;
 
-        BigDecimal reqMonthly = moderate.getRequiredMonthlyContribution();
-        BigDecimal shortfall = moderate.getMonthlyShortfall();
-
-        if (years <= 2 && targetWealth.compareTo(startingCapital.multiply(new BigDecimal("100.0"))) > 0 && targetWealth.compareTo(new BigDecimal("5000000.00")) >= 0) {
+        if (monthlyDeficit.compareTo(BigDecimal.ZERO) > 0) {
             feasibilityStatus = "NOT_REALISTIC_WITH_CURRENT_INPUTS";
             feasibilityExplanation = String.format(
-                    "Reaching ₹%s in %d year(s) from a starting capital of ₹%s requires an unrealistic monthly contribution of ₹%s. " +
-                    "We recommend extending the horizon to 5–8 years, acquiring high-income monetization skills, and setting milestone targets.",
+                    "Your current monthly expenses exceed total monthly inflow by ₹%s/month (negative cash flow). " +
+                    "Eliminating this deficit and building an emergency reserve of ₹%s should precede wealth accumulation.",
+                    monthlyDeficit.setScale(0, RoundingMode.HALF_UP), emergencyReserve.setScale(0, RoundingMode.HALF_UP)
+            );
+        } else if (years <= 2 && targetWealth.compareTo(startingCapital.multiply(new BigDecimal("100.0"))) > 0
+                && targetWealth.compareTo(new BigDecimal("5000000.00")) >= 0) {
+            feasibilityStatus = "NOT_REALISTIC_WITH_CURRENT_INPUTS";
+            feasibilityExplanation = String.format(
+                    "Reaching ₹%s in %d year(s) from ₹%s is unrealistic (requires ₹%s/month). Extend the horizon or adjust the target milestone.",
                     targetWealth.setScale(0, RoundingMode.HALF_UP), years, startingCapital.setScale(0, RoundingMode.HALF_UP), reqMonthly.setScale(0, RoundingMode.HALF_UP)
             );
         } else if (shortfall.compareTo(BigDecimal.ZERO) <= 0) {
             feasibilityStatus = "REALISTIC";
             feasibilityExplanation = String.format(
-                    "Your current monthly savings capacity of ₹%s comfortably meets the required contribution of ₹%s under moderate assumptions.",
-                    monthlySavingsCapacity.setScale(0, RoundingMode.HALF_UP), reqMonthly.setScale(0, RoundingMode.HALF_UP)
+                    "Your monthly savings capacity of ₹%s meets the required contribution of ₹%s under illustrative %s%% moderate growth.",
+                    monthlySavingsCapacity.setScale(0, RoundingMode.HALF_UP), reqMonthly.setScale(0, RoundingMode.HALF_UP), modRate.stripTrailingZeros().toPlainString()
             );
         } else if (shortfall.compareTo(new BigDecimal("25000.00")) <= 0) {
             feasibilityStatus = "AMBITIOUS";
             feasibilityExplanation = String.format(
-                    "You need an additional ₹%s/month to reach your target on schedule. This is achievable through side freelancing, part-time services, or skill monetization.",
+                    "You have a monthly contribution gap of ₹%s/month. Extending the timeline or adding side income can close this gap.",
                     shortfall.setScale(0, RoundingMode.HALF_UP)
             );
         } else if (shortfall.compareTo(new BigDecimal("75000.00")) <= 0) {
             feasibilityStatus = "VERY_AMBITIOUS";
             feasibilityExplanation = String.format(
-                    "An income shortfall of ₹%s/month requires a substantial career transition, dual-income strategy, or business launch.",
+                    "A gap of ₹%s/month requires significant income expansion, expense optimization, or a longer horizon.",
                     shortfall.setScale(0, RoundingMode.HALF_UP)
             );
         } else {
             feasibilityStatus = "NOT_REALISTIC_WITH_CURRENT_INPUTS";
             feasibilityExplanation = String.format(
-                    "A shortfall of ₹%s/month requires fundamental restructuring of your timeframe or scaling up your career skill set before this target becomes viable.",
+                    "A gap of ₹%s/month is not realistic with current inputs. Consider extending the target duration or setting an intermediate milestone.",
                     shortfall.setScale(0, RoundingMode.HALF_UP)
             );
         }
 
-        // Sensitivity analysis
-        List<WealthSimulationResult.SensitivityItem> sensitivity = generateSensitivity(request, moderate);
+        if (existingDebts.compareTo(BigDecimal.ZERO) > 0) {
+            feasibilityExplanation += String.format(" Note: Existing debt obligations of ₹%s should be factored into repayment planning.",
+                    existingDebts.setScale(0, RoundingMode.HALF_UP));
+        }
+
+        String assumptions = String.format(
+                "Illustrative annual rates: Zero (0%%), Conservative (%s%%), Moderate (%s%%), Ambitious (%s%%). " +
+                "6-month emergency reserve benchmark used. Existing debts tracked: ₹%s.",
+                consRate.stripTrailingZeros().toPlainString(),
+                modRate.stripTrailingZeros().toPlainString(),
+                ambRate.stripTrailingZeros().toPlainString(),
+                existingDebts.setScale(0, RoundingMode.HALF_UP)
+        );
+
+        List<WealthSimulationResult.SensitivityItem> sensitivity = generateSensitivity(
+                startingCapital, totalPersonalInflow, personalExpenses, targetWealth, years, modRate);
 
         return WealthSimulationResult.builder()
                 .feasibilityStatus(feasibilityStatus)
                 .feasibilityExplanation(feasibilityExplanation)
+                .employmentIncome(employmentIncome.setScale(2, RoundingMode.HALF_UP))
+                .businessRevenue(bizRevenue.setScale(2, RoundingMode.HALF_UP))
+                .businessExpenses(bizExpenses.setScale(2, RoundingMode.HALF_UP))
+                .businessProfit(bizProfit.setScale(2, RoundingMode.HALF_UP))
                 .monthlySavingsCapacity(monthlySavingsCapacity)
+                .monthlyCashFlowDeficit(monthlyDeficit)
                 .emergencyReserveNeeded(emergencyReserve)
+                .emergencyFundGap(emergencyGap)
                 .financialRunwayMonths(runway)
+                .zeroGrowthScenario(zeroGrowth)
                 .conservativeScenario(conservative)
                 .moderateScenario(moderate)
                 .ambitiousScenario(ambitious)
                 .sensitivityAnalysis(sensitivity)
+                .formulaDisclosure(FORMULA_DISCLOSURE)
+                .assumptionsUsed(assumptions)
                 .educationalDisclaimer(DISCLAIMER)
                 .build();
     }
@@ -100,32 +156,37 @@ public class WealthSimulationEngine {
 
         int months = years * 12;
         double r = annualRate.doubleValue();
-        double i = r / 12.0;
+        double fvPrincipal;
+        double annuityFactor;
 
-        // Future value of starting capital: S * (1+i)^months
-        double fvPrincipal = startCapital.doubleValue() * Math.pow(1.0 + i, months);
+        if (r <= 0.0) {
+            fvPrincipal = startCapital.doubleValue();
+            annuityFactor = months;
+        } else {
+            double i = r / 12.0;
+            fvPrincipal = startCapital.doubleValue() * Math.pow(1.0 + i, months);
+            annuityFactor = (Math.pow(1.0 + i, months) - 1.0) / i;
+        }
 
         double remainingTarget = Math.max(0.0, target.doubleValue() - fvPrincipal);
-        double annuityFactor = (Math.pow(1.0 + i, months) - 1.0) / i;
-
-        double requiredMonthlyPmt = remainingTarget > 0 ? (remainingTarget / annuityFactor) : 0.0;
+        double requiredMonthlyPmt = (remainingTarget > 0 && annuityFactor > 0) ? (remainingTarget / annuityFactor) : 0.0;
         BigDecimal reqMonthly = BigDecimal.valueOf(requiredMonthlyPmt).setScale(2, RoundingMode.HALF_UP);
 
         BigDecimal shortfall = reqMonthly.subtract(currentSavingsCapacity).max(BigDecimal.ZERO);
 
-        // Projected accumulated wealth with current savings capacity
         double fvSavings = currentSavingsCapacity.doubleValue() * annuityFactor;
         BigDecimal projectedWealth = BigDecimal.valueOf(fvPrincipal + fvSavings).setScale(2, RoundingMode.HALF_UP);
 
-        // Yearly Milestones
         List<WealthSimulationResult.YearlyMilestone> milestones = new ArrayList<>();
         BigDecimal currentBalance = startCapital;
         BigDecimal annualContribution = reqMonthly.multiply(BigDecimal.valueOf(12));
 
         for (int yr = 1; yr <= years; yr++) {
             BigDecimal startBal = currentBalance;
-            BigDecimal returns = startBal.add(annualContribution.divide(BigDecimal.valueOf(2), 2, RoundingMode.HALF_UP))
-                    .multiply(annualRate).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal returns = annualRate.compareTo(BigDecimal.ZERO) > 0
+                    ? startBal.add(annualContribution.divide(BigDecimal.valueOf(2), 2, RoundingMode.HALF_UP))
+                            .multiply(annualRate).setScale(2, RoundingMode.HALF_UP)
+                    : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
             BigDecimal endBal = startBal.add(annualContribution).add(returns);
 
             milestones.add(WealthSimulationResult.YearlyMilestone.builder()
@@ -140,7 +201,7 @@ public class WealthSimulationEngine {
 
         return WealthSimulationResult.ScenarioProjection.builder()
                 .scenarioName(name)
-                .assumedAnnualReturnRate(annualRate.multiply(BigDecimal.valueOf(100)))
+                .assumedAnnualReturnRate(annualRate.multiply(BigDecimal.valueOf(100)).setScale(2, RoundingMode.HALF_UP))
                 .requiredMonthlyContribution(reqMonthly)
                 .monthlyShortfall(shortfall)
                 .requiredAdditionalIncome(shortfall)
@@ -151,43 +212,52 @@ public class WealthSimulationEngine {
     }
 
     private List<WealthSimulationResult.SensitivityItem> generateSensitivity(
-            WealthSimulationRequest request, WealthSimulationResult.ScenarioProjection moderate) {
+            BigDecimal startCapital, BigDecimal totalInflow, BigDecimal expenses, BigDecimal target, int years, BigDecimal modRatePct) {
+        BigDecimal modRate = modRatePct.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP);
         List<WealthSimulationResult.SensitivityItem> list = new ArrayList<>();
 
-        // +10% Income
-        BigDecimal boostedIncome = request.getCurrentMonthlyIncome().multiply(new BigDecimal("1.10"));
-        BigDecimal boostedCapacity = boostedIncome.subtract(request.getMonthlyEssentialExpenses()).max(BigDecimal.ZERO);
-        BigDecimal boostedImpact = boostedCapacity.multiply(new BigDecimal("12")).multiply(BigDecimal.valueOf(request.getTargetDurationYears()))
-                .add(moderate.getProjectedAccumulatedWealth());
-
+        // +10% Income (compound math)
+        BigDecimal boostedCapacity = totalInflow.multiply(new BigDecimal("1.10")).subtract(expenses).max(BigDecimal.ZERO);
+        WealthSimulationResult.ScenarioProjection boostedProj =
+                calculateScenario("Boosted", modRate, startCapital, boostedCapacity, target, years);
         list.add(WealthSimulationResult.SensitivityItem.builder()
-                .factor("Income Enhancement")
-                .changeDescription("+10% monthly income through upskilling or side projects")
-                .revisedProjectedWealth(boostedImpact.setScale(2, RoundingMode.HALF_UP))
-                .outcomeImpact("Reduces monthly required effort and shortens target timeline by approx 4-7 months")
+                .factor("Income Enhancement (+10%)")
+                .changeDescription("+10% monthly inflow compounded at " + modRatePct.stripTrailingZeros().toPlainString() + "%")
+                .revisedProjectedWealth(boostedProj.getProjectedAccumulatedWealth())
+                .outcomeImpact("Increases projected wealth with compound contribution growth")
                 .build());
 
-        // -10% Expenses
-        BigDecimal reducedExpenses = request.getMonthlyEssentialExpenses().multiply(new BigDecimal("0.90"));
-        BigDecimal trimmedCapacity = request.getCurrentMonthlyIncome().subtract(reducedExpenses).max(BigDecimal.ZERO);
-        BigDecimal trimmedImpact = trimmedCapacity.multiply(new BigDecimal("12")).multiply(BigDecimal.valueOf(request.getTargetDurationYears()))
-                .add(moderate.getProjectedAccumulatedWealth());
-
+        // -10% Expenses (compound math)
+        BigDecimal trimmedCapacity = totalInflow.subtract(expenses.multiply(new BigDecimal("0.90"))).max(BigDecimal.ZERO);
+        WealthSimulationResult.ScenarioProjection trimmedProj =
+                calculateScenario("Trimmed", modRate, startCapital, trimmedCapacity, target, years);
         list.add(WealthSimulationResult.SensitivityItem.builder()
-                .factor("Expense Optimization")
-                .changeDescription("10% reduction in non-essential expenses using smart tracking")
-                .revisedProjectedWealth(trimmedImpact.setScale(2, RoundingMode.HALF_UP))
-                .outcomeImpact("Immediately increases monthly savings capacity and financial runway")
+                .factor("Expense Optimization (-10%)")
+                .changeDescription("10% reduction in monthly essential expenses")
+                .revisedProjectedWealth(trimmedProj.getProjectedAccumulatedWealth())
+                .outcomeImpact("Frees monthly cash flow into compounding savings")
                 .build());
 
-        // +2 Years Horizon
+        // +2 Years Horizon (compound math)
+        BigDecimal baseCapacity = totalInflow.subtract(expenses).max(BigDecimal.ZERO);
+        WealthSimulationResult.ScenarioProjection extendedProj =
+                calculateScenario("Extended", modRate, startCapital, baseCapacity, target, Math.min(30, years + 2));
         list.add(WealthSimulationResult.SensitivityItem.builder()
-                .factor("Time Horizon Extension")
-                .changeDescription("Extending target timeline by +2 years")
-                .revisedProjectedWealth(moderate.getProjectedAccumulatedWealth().multiply(new BigDecimal("1.30")).setScale(2, RoundingMode.HALF_UP))
-                .outcomeImpact("Drastically drops required monthly contribution by compound growth")
+                .factor("Time Horizon (+2 Years)")
+                .changeDescription("Extending target duration from " + years + " to " + Math.min(30, years + 2) + " years")
+                .revisedProjectedWealth(extendedProj.getProjectedAccumulatedWealth())
+                .outcomeImpact("Reduces required monthly savings via longer compounding")
                 .build());
 
         return list;
+    }
+
+    private BigDecimal nonNegative(BigDecimal val) {
+        return val != null ? val.max(BigDecimal.ZERO) : BigDecimal.ZERO;
+    }
+
+    private BigDecimal clampRate(BigDecimal val, BigDecimal defaultVal) {
+        if (val == null) return defaultVal;
+        return val.max(BigDecimal.ZERO).min(new BigDecimal("25.0"));
     }
 }

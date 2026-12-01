@@ -116,9 +116,9 @@ export const api = {
   peace: {
     getOverview: () => apiClient.get<ApiResponse<{ profile: UserProfile; financialProfile: FinancialProfile; simulation: WealthSimulationResult }>>('/peace/overview'),
     simulateWealth: (data: WealthSimulationRequest) => apiClient.post<ApiResponse<WealthSimulationResult>>('/peace/simulate', data),
-    getLocations: (city?: string, willingToRelocate?: boolean, expectedIncome?: number) =>
+    getLocations: (city?: string, willingToRelocate?: boolean, expectedIncome?: number, livingAdjustment?: number) =>
       apiClient.get<ApiResponse<LocationComparison>>('/peace/locations', {
-        params: { city, willingToRelocate, expectedIncome },
+        params: { city, willingToRelocate, expectedIncome, livingAdjustment },
       }),
     getOpportunities: (params?: { category?: string; maxCapital?: number; maxDailyHours?: number; riskLevel?: string }) =>
       apiClient.get<ApiResponse<Opportunity[]>>('/opportunities', { params }),
@@ -126,6 +126,10 @@ export const api = {
     getActiveRoadmap: () => apiClient.get<ApiResponse<CareerRoadmap>>('/roadmaps/active'),
     selectOpportunity: (oppId: number, title?: string) =>
       apiClient.post<ApiResponse<CareerRoadmap>>(`/roadmaps/select-opportunity/${oppId}`, { title }),
+    toggleMilestone: (milestoneId: number, completed: boolean) =>
+      apiClient.post<ApiResponse<CareerRoadmap>>(`/roadmaps/milestones/${milestoneId}/toggle`, { completed }),
+    updateRoadmapStatus: (roadmapId: number, status: 'ACTIVE' | 'PAUSED' | 'COMPLETED') =>
+      apiClient.patch<ApiResponse<CareerRoadmap>>(`/roadmaps/${roadmapId}/status`, { status }),
     getDailyPlan: (date?: string) => apiClient.get<ApiResponse<DailyPlan>>('/plans/daily', { params: { date } }),
     toggleTask: (taskId: number, completed: boolean, actualMinutes?: number) =>
       apiClient.post<ApiResponse<DailyPlan>>(`/plans/tasks/${taskId}/toggle`, { completed, actualMinutes }),
@@ -145,6 +149,8 @@ export const api = {
   // Expense & Receipt Module
   expenses: {
     getCategories: () => apiClient.get<ApiResponse<ExpenseCategory[]>>('/categories'),
+    createCategory: (data: { name: string; icon?: string; color?: string }) =>
+      apiClient.post<ApiResponse<ExpenseCategory>>('/categories', data),
     uploadReceipt: (file: File) => {
       const formData = new FormData();
       formData.append('file', file);
@@ -157,15 +163,11 @@ export const api = {
     createTransaction: (data: any) => apiClient.post<ApiResponse<Transaction>>('/transactions', data),
     updateTransaction: (id: number, data: any) => apiClient.put<ApiResponse<Transaction>>(`/transactions/${id}`, data),
     deleteTransaction: (id: number) => apiClient.delete<ApiResponse<void>>(`/transactions/${id}`),
-    exportTransactionsCsvUrl: (startDate?: string, endDate?: string) => {
-      const token = localStorage.getItem('accessToken');
-      let url = `${API_BASE_URL}/transactions/export/csv`;
-      const query = [];
-      if (startDate) query.push(`startDate=${startDate}`);
-      if (endDate) query.push(`endDate=${endDate}`);
-      if (query.length > 0) url += `?${query.join('&')}`;
-      return url;
-    },
+    downloadTransactionsCsv: (startDate?: string, endDate?: string) =>
+      apiClient.get<Blob>('/transactions/export/csv', {
+        params: { startDate: startDate || undefined, endDate: endDate || undefined },
+        responseType: 'blob',
+      }),
     getBudgets: (month?: number, year?: number) =>
       apiClient.get<ApiResponse<Budget[]>>('/budgets', { params: { month, year } }),
     saveBudget: (data: { categoryId: number; month: number; year: number; budgetedAmount: number }) =>

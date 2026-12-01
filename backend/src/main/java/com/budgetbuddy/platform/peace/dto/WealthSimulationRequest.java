@@ -7,7 +7,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @Data
 @Builder
@@ -29,6 +28,27 @@ public class WealthSimulationRequest {
 
     @NotNull(message = "Target duration in years is required")
     private Integer targetDurationYears;
+
+    @Builder.Default
+    private BigDecimal existingDebts = BigDecimal.ZERO;
+
+    @Builder.Default
+    private BigDecimal additionalMonthlyIncome = BigDecimal.ZERO;
+
+    @Builder.Default
+    private BigDecimal additionalBusinessRevenue = BigDecimal.ZERO;
+
+    @Builder.Default
+    private BigDecimal operatingExpenses = BigDecimal.ZERO;
+
+    @Builder.Default
+    private BigDecimal conservativeRatePercent = new BigDecimal("5.0");
+
+    @Builder.Default
+    private BigDecimal moderateRatePercent = new BigDecimal("8.0");
+
+    @Builder.Default
+    private BigDecimal ambitiousRatePercent = new BigDecimal("11.0");
 
     @Builder.Default
     private BigDecimal expectedAnnualIncomeGrowthRate = new BigDecimal("0.05"); // 5% default

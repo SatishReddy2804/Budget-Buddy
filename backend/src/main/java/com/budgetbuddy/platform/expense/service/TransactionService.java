@@ -1,6 +1,7 @@
 package com.budgetbuddy.platform.expense.service;
 
 import com.budgetbuddy.platform.common.dto.PageResponse;
+import com.budgetbuddy.platform.common.exception.BadRequestException;
 import com.budgetbuddy.platform.common.exception.ResourceNotFoundException;
 import com.budgetbuddy.platform.expense.dto.CreateTransactionRequest;
 import com.budgetbuddy.platform.expense.dto.TransactionDto;
@@ -37,15 +38,22 @@ public class TransactionService {
 
         ExpenseCategory category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found: " + request.getCategoryId()));
+        if (category.getUser() != null && !category.getUser().getId().equals(userId)) {
+            throw new ResourceNotFoundException("Category not found: " + request.getCategoryId());
+        }
 
         Receipt receipt = null;
         if (request.getReceiptId() != null) {
             receipt = receiptRepository.findById(request.getReceiptId())
-                    .orElse(null);
-            if (receipt != null && receipt.getUser().getId().equals(userId)) {
-                receipt.setStatus("COMMITTED");
-                receiptRepository.save(receipt);
+                    .orElseThrow(() -> new ResourceNotFoundException("Receipt not found: " + request.getReceiptId()));
+            if (!receipt.getUser().getId().equals(userId)) {
+                throw new ResourceNotFoundException("Receipt not found: " + request.getReceiptId());
             }
+            if ("COMMITTED".equalsIgnoreCase(receipt.getStatus())) {
+                throw new BadRequestException("This receipt has already been saved as a transaction.");
+            }
+            receipt.setStatus("COMMITTED");
+            receiptRepository.save(receipt);
         }
 
         Transaction transaction = Transaction.builder()

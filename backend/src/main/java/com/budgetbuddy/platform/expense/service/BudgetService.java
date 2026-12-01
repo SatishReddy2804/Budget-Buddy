@@ -38,6 +38,9 @@ public class BudgetService {
 
         ExpenseCategory category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found: " + request.getCategoryId()));
+        if (category.getUser() != null && !category.getUser().getId().equals(userId)) {
+            throw new ResourceNotFoundException("Category not found: " + request.getCategoryId());
+        }
 
         Budget budget = budgetRepository.findByUserAndCategoryAndMonthAndYear(user, category, request.getMonth(), request.getYear())
                 .orElse(Budget.builder()
