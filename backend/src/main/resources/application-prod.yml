@@ -8,16 +8,18 @@ server:
 
 spring:
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}?sslmode=${DB_SSL_MODE:require}}
-    username: ${SPRING_DATASOURCE_USERNAME:${DB_USER}}
-    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD}}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${SUPABASE_DB_HOST}:${SUPABASE_DB_PORT:5432}/${SUPABASE_DB_NAME:postgres}?sslmode=${SUPABASE_DB_SSLMODE:require}}
+    username: ${SPRING_DATASOURCE_USERNAME:${SUPABASE_DB_USER}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${SUPABASE_DB_PASSWORD}}
     driver-class-name: org.postgresql.Driver
     hikari:
+      pool-name: BudgetBuddySupabasePool
       maximum-pool-size: 5
       minimum-idle: 1
       idle-timeout: 300000
       max-lifetime: 1200000
       connection-timeout: 20000
+      validation-timeout: 5000
   jpa:
     hibernate:
       ddl-auto: validate
@@ -56,3 +58,6 @@ management:
   endpoint:
     health:
       show-details: when_authorized
+  health:
+    db:
+      enabled: true

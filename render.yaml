@@ -1,14 +1,6 @@
-# Render Blueprint Specification for Budget Buddy (Backend + PostgreSQL)
+# Render Blueprint Specification for Budget Buddy Backend (Docker Web Service)
+# Database is hosted externally on Supabase PostgreSQL (Session Pooler).
 # https://render.com/docs/blueprint-spec
-# Note: plan: free for PostgreSQL is free for 90 days; upgrade to basic-256mb ($7/mo) for long-term persistence.
-
-databases:
-  - name: budget-buddy-db
-    databaseName: budgetbuddy
-    user: budgetbuddy_user
-    region: oregon
-    plan: free
-    postgresMajorVersion: "16"
 
 services:
   - type: web
@@ -30,27 +22,17 @@ services:
         value: 10000
       - key: UPLOAD_DIR
         value: /var/data/uploads
-      - key: DB_HOST
-        fromDatabase:
-          name: budget-buddy-db
-          property: host
-      - key: DB_PORT
-        fromDatabase:
-          name: budget-buddy-db
-          property: port
-      - key: DB_NAME
-        fromDatabase:
-          name: budget-buddy-db
-          property: database
-      - key: DB_USER
-        fromDatabase:
-          name: budget-buddy-db
-          property: user
-      - key: DB_PASSWORD
-        fromDatabase:
-          name: budget-buddy-db
-          property: password
-      - key: DB_SSL_MODE
+      - key: SUPABASE_DB_HOST
+        sync: false
+      - key: SUPABASE_DB_PORT
+        value: 5432
+      - key: SUPABASE_DB_NAME
+        value: postgres
+      - key: SUPABASE_DB_USER
+        sync: false
+      - key: SUPABASE_DB_PASSWORD
+        sync: false
+      - key: SUPABASE_DB_SSLMODE
         value: require
       - key: JWT_SECRET
         generateValue: true
