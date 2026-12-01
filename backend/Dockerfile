@@ -9,9 +9,9 @@ WORKDIR /app
 COPY pom.xml .
 RUN mvn dependency:go-offline -B
 
-# Copy source code and build production package
+# Copy source code, run tests, and build production package
 COPY src ./src
-RUN mvn clean package -DskipTests -B
+RUN mvn clean package -B
 
 # ==========================================
 # Stage 2: Minimal Production JRE Runtime

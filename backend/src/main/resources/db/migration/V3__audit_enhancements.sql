@@ -1,11 +1,10 @@
--- Budget Buddy Schema & Seed Enhancements V3
--- Idempotent migration for receipt duplicate hashing, payment method, and all 12+ PEACE opportunity categories
+-- Budget Buddy Schema & Seed Enhancements V3 (PostgreSQL)
+-- Idempotent migration for receipt duplicate hashing, payment method, and all 13 PEACE opportunity categories
 
-ALTER TABLE receipts
-    ADD COLUMN IF NOT EXISTS file_hash VARCHAR(64) NULL,
-    ADD COLUMN IF NOT EXISTS payment_method VARCHAR(50) NULL;
+ALTER TABLE receipts ADD COLUMN IF NOT EXISTS file_hash VARCHAR(64) NULL;
+ALTER TABLE receipts ADD COLUMN IF NOT EXISTS payment_method VARCHAR(50) NULL;
 
-CREATE INDEX idx_receipts_user_hash ON receipts (user_id, file_hash);
+CREATE INDEX IF NOT EXISTS idx_receipts_user_hash ON receipts (user_id, file_hash);
 
 -- Seed additional PEACE opportunity categories idempotently
 INSERT INTO opportunities (category, title, description, why_it_matches, required_capital, required_skills, learning_curve_weeks, time_to_first_revenue_weeks, daily_hours_required, min_monthly_revenue, max_monthly_revenue, operating_expenses, market_competition, location_type, risk_level, evidence_sources, confidence_score)

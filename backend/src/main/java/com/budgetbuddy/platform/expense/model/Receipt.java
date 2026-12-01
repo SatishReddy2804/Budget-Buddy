@@ -45,7 +45,7 @@ public class Receipt {
     @Builder.Default
     private String ocrStatus = "PENDING"; // PENDING, COMPLETED, FAILED
 
-    @Column(columnDefinition = "LONGTEXT")
+    @Column(columnDefinition = "TEXT")
     private String rawOcrText;
 
     @Column(precision = 5, scale = 2)

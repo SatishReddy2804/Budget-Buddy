@@ -1,5 +1,14 @@
-# Render Blueprint Specification for Budget Buddy Backend
+# Render Blueprint Specification for Budget Buddy (Backend + PostgreSQL)
 # https://render.com/docs/blueprint-spec
+# Note: plan: free for PostgreSQL is free for 90 days; upgrade to basic-256mb ($7/mo) for long-term persistence.
+
+databases:
+  - name: budget-buddy-db
+    databaseName: budgetbuddy
+    user: budgetbuddy_user
+    region: oregon
+    plan: free
+    postgresMajorVersion: "16"
 
 services:
   - type: web
@@ -21,12 +30,28 @@ services:
         value: 10000
       - key: UPLOAD_DIR
         value: /var/data/uploads
-      - key: DATABASE_URL
-        sync: false
-      - key: DB_USERNAME
-        sync: false
+      - key: DB_HOST
+        fromDatabase:
+          name: budget-buddy-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: budget-buddy-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: budget-buddy-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: budget-buddy-db
+          property: user
       - key: DB_PASSWORD
-        sync: false
+        fromDatabase:
+          name: budget-buddy-db
+          property: password
+      - key: DB_SSL_MODE
+        value: require
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ALLOWED_ORIGINS
@@ -35,3 +60,5 @@ services:
         value: fallback
       - key: AI_API_KEY
         sync: false
+      - key: AI_MODEL
+        value: gpt-4o-mini
